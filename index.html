@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Outside Co. — JSON-Driven Deliverable Renderer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            outside: {
+              ink: '#201C2D',
+              lavender: '#BFB2EA',
+              lime: '#E4F497',
+              canvas: '#FAF9F5',
+              stone: '#F0EFEB',
+              alabaster: '#EFEDF2',
+              border: '#D8D4DE',
+              muted: '#5A546E'
+            }
+          },
+          fontFamily: {
+            display: ['"Plus Jakarta Sans"', '"Inter"', 'sans-serif'],
+            sans: ['"Inter"', '"Plus Jakarta Sans"', 'sans-serif']
+          },
+          boxShadow: {
+            editorial: '0 1px 2px rgba(32, 28, 45, 0.04), 0 8px 24px -8px rgba(32, 28, 45, 0.06)',
+            drawer: '-12px 0 40px -12px rgba(32, 28, 45, 0.22)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF9F5;
+      color: #201C2D;
+    }
+
+    body {
+      font-family: 'Inter', 'Plus Jakarta Sans', sans-serif;
+      background-color: #FAF9F5;
+      color: #201C2D;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    /* Subtle editorial grid texture for dark executive hero */
+    .outside-grid-bg {
+      background-image:
+        radial-gradient(circle at 88% 18%, rgba(191, 178, 234, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 12% 85%, rgba(228, 244, 151, 0.12) 0%, transparent 42%);
+    }
+
+    /* Custom scrollbar for JSON editor */
+    .json-textarea::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    .json-textarea::-webkit-scrollbar-track {
+      background: #171421;
+    }
+    .json-textarea::-webkit-scrollbar-thumb {
+      background: #3B3552;
+      border-radius: 6px;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 14mm 16mm 14mm;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        color: #201C2D !important;
+        font-size: 10pt;
+      }
+
+      .no-print,
+      #json-drawer-backdrop,
+      #json-drawer,
+      #jump-nav-bar,
+      #top-action-bar {
+        display: none !important;
+      }
+
+      .print-only-header {
+        display: flex !important;
+      }
+
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .print-break-inside-avoid {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      .print-shadow-none {
+        box-shadow: none !important;
+      }
+
+      .hero-card {
+        background: #201C2D !important;
+        color: #FAF9F5 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .badge-print {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-outside-canvas text-outside-ink selection:bg-outside-lavender/50 selection:text-outside-ink">
+
+  <!-- Print-Only Header -->
+  <div class="print-only-header hidden items-center justify-between border-b border-outside-border pb-3 mb-5">
+    <div class="flex items-center gap-3">
+      <svg class="w-8 h-8 text-outside-ink shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="11" y="11" width="34" height="34" rx="8" stroke="currentColor" stroke-width="1.6" transform="rotate(-8 28 28)"/>
+        <rect x="17" y="13" width="34" height="34" rx="8" stroke="currentColor" stroke-width="1.4" transform="rotate(11 34 30)"/>
+        <rect x="13" y="15" width="34" height="34" rx="8" stroke="currentColor" stroke-width="2.2" transform="rotate(-2 30 32)"/>
+      </svg>
+      <div>
+        <div class="font-display font-extrabold text-sm tracking-tight">OUTSIDE CO.</div>
+        <div class="text-[11px] text-outside-muted">Non-linear thinkers</div>
+      </div>
+    </div>
+    <div id="print-meta-right" class="text-right text-xs text-outside-muted"></div>
+  </div>
+
+  <!-- Top Utility Bar -->
+  <header id="top-action-bar" class="sticky top-0 z-30 bg-outside-canvas/95 backdrop-blur-md border-b border-outside-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <a href="#top" class="flex items-center gap-3 group min-w-0">
+        <svg class="w-9 h-9 text-outside-ink transition-transform duration-300 group-hover:rotate-6 shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Emblema Outside Co.">
+          <rect x="11" y="11" width="34" height="34" rx="8" stroke="currentColor" stroke-width="1.5" opacity="0.55" transform="rotate(-10 28 28)"/>
+          <rect x="17" y="13" width="34" height="34" rx="8" stroke="currentColor" stroke-width="1.5" opacity="0.75" transform="rotate(12 34 30)"/>
+          <rect x="13" y="15" width="34" height="34" rx="8" stroke="currentColor" stroke-width="2.2" transform="rotate(-2 30 32)"/>
+        </svg>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-outside-ink">OUTSIDE CO.</span>
+            <span class="hidden md:inline-block text-[11px] font-medium px-2 py-0.5 rounded-full bg-outside-alabaster text-outside-muted border border-outside-border">
+              JSON Renderer
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-outside-muted truncate">Non-linear thinkers · Sistema de Entregables</p>
+        </div>
+      </a>
+
+      <!-- Deliverable Metadata Pills (Desktop) -->
+      <div id="header-meta-pills" class="hidden xl:flex items-center gap-2 text-xs"></div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="open-json-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-outside-ink text-outside-canvas hover:bg-outside-ink/90 active:scale-[0.99] transition cursor-pointer shadow-sm"
+        >
+          <svg class="w-4 h-4 text-outside-lime" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/>
+          </svg>
+          <span>JSON Editor</span>
+        </button>
+
+        <button
+          id="print-pdf-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-outside-alabaster text-outside-ink hover:bg-outside-lavender/35 border border-outside-border active:scale-[0.99] transition cursor-pointer"
+        >
+          <svg class="w-4 h-4 text-outside-ink" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/>
+          </svg>
+          <span class="hidden sm:inline">Print / Save PDF</span>
+          <span class="sm:hidden">PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Section Quick Jump Bar -->
+  <nav id="jump-nav-bar" aria-label="Secciones del entregable" class="sticky top-16 z-20 bg-outside-stone/95 backdrop-blur border-b border-outside-border">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="jump-nav-links" class="flex items-center gap-1.5 sm:gap-2 py-2 overflow-x-auto no-scrollbar text-xs font-medium"></div>
+    </div>
+  </nav>
+
+  <!-- Toast Notification Banner -->
+  <div id="toast-banner" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-2xl bg-outside-ink text-outside-canvas border border-outside-lavender/40 px-4 py-3 shadow-xl text-xs sm:text-sm items-center gap-3">
+    <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-outside-lime shrink-0"></span>
+    <span id="toast-message" class="leading-snug"></span>
+  </div>
+
+  <!-- Main Deliverable Container -->
+  <main id="top" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-12 sm:space-y-14">
+    <div id="deliverable-root" class="space-y-12 sm:space-y-14"></div>
+  </main>
+
+  <!-- Outside Co. Editorial Footer -->
+  <footer class="border-t border-outside-border bg-outside-stone mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div class="flex items-center gap-3.5">
+        <svg class="w-9 h-9 text-outside-ink shrink-0" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="11" y="11" width="34" height="34" rx="8" stroke="currentColor" stroke-width="1.5" opacity="0.55" transform="rotate(-10 28 28)"/>
+          <rect x="17" y="13" width="34" height="34" rx="8" stroke="currentColor" stroke-width="1.5" opacity="0.75" transform="rotate(12 34 30)"/>
+          <rect x="13" y="15" width="34" height="34" rx="8" stroke="currentColor" stroke-width="2.2" transform="rotate(-2 30 32)"/>
+        </svg>
+        <div>
+          <div class="font-display font-extrabold text-sm tracking-tight text-outside-ink">OUTSIDE CO.</div>
+          <div class="text-xs text-outside-muted">Non-linear thinkers · Estrategia, Data y Tecnología</div>
+        </div>
+      </div>
+
+      <div class="text-xs text-outside-muted space-y-1 sm:text-right">
+        <p id="footer-deliverable-line" class="font-medium text-outside-ink"></p>
+        <p>Simpleza · Elegancia · Claridad · Propósito — El benchmark existe para aprender, no para copiar.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JSON Editor Drawer Backdrop -->
+  <div id="json-drawer-backdrop" class="fixed inset-0 z-40 bg-outside-ink/60 backdrop-blur-[2px] hidden transition-opacity"></div>
+
+  <!-- JSON Editor Slide-Over Drawer -->
+  <aside
+    id="json-drawer"
+    aria-label="Editor y cargador JSON"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-2xl bg-outside-ink text-outside-canvas shadow-drawer border-l border-white/10 translate-x-full transition-transform duration-300 flex flex-col"
+  >
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-2 h-2 rounded-full bg-outside-lime"></span>
+          <h2 class="font-display font-bold text-base sm:text-lg text-white">JSON Editor & Loader</h2>
+        </div>
+        <p class="text-xs text-outside-lavender/80 mt-0.5">
+          Edita el JSON en vivo, cambia entre datasets de ejemplo o exporta/importa archivos.
+        </p>
+      </div>
+      <button
+        id="close-json-btn"
+        type="button"
+        aria-label="Cerrar panel JSON"
+        class="p-2 rounded-xl text-outside-lavender hover:text-white hover:bg-white/10 transition cursor-pointer"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Sample Switcher & File Actions -->
+    <div class="px-5 py-3 bg-[#171421] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-white/60 font-medium">Dataset de ejemplo:</span>
+        <button
+          type="button"
+          data-sample="airport"
+          class="sample-switch-btn px-3 py-1.5 rounded-lg font-semibold bg-outside-lavender text-outside-ink hover:bg-outside-lime transition cursor-pointer"
+        >
+          Aeropuertos Benchmark
+        </button>
+        <button
+          type="button"
+          data-sample="subscriptions"
+          class="sample-switch-btn px-3 py-1.5 rounded-lg font-semibold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+        >
+          Suscripciones Benchmark
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          id="format-json-btn"
+          type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-white/10 text-outside-lavender hover:bg-white/15 font-medium transition cursor-pointer"
+        >
+          Formatear
+        </button>
+        <button
+          id="copy-json-btn"
+          type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-white/10 text-white hover:bg-white/15 font-medium transition cursor-pointer"
+        >
+          Copiar
+        </button>
+        <button
+          id="download-json-btn"
+          type="button"
+          class="px-2.5 py-1.5 rounded-lg bg-white/10 text-outside-lime hover:bg-white/15 font-medium transition cursor-pointer"
+        >
+          Descargar .json
+        </button>
+      </div>
+    </div>
+
+    <!-- Validation Error Alert (inside drawer) -->
+    <div id="json-error-box" class="hidden mx-5 mt-3 rounded-xl bg-rose-950/80 border border-rose-400/40 px-3.5 py-2.5 text-xs text-rose-200"></div>
+
+    <!-- JSON Textarea -->
+    <div class="flex-1 p-5 min-h-0 flex flex-col">
+      <textarea
+        id="json-editor-textarea"
+        spellcheck="false"
+        aria-label="Contenido JSON del entregable"
+        class="json-textarea flex-1 w-full rounded-2xl bg-[#15121D] text-[#F4F2FA] font-mono text-xs leading-relaxed p-4 border border-white/15 focus:outline-none focus:border-outside-lavender resize-none"
+      ></textarea>
+    </div>
+
+    <!-- Drawer Footer Actions -->
+    <div class="px-5 py-4 border-t border-white/10 bg-[#171421] flex items-center justify-between gap-3">
+      <div class="text-[11px] text-white/60">
+        Tip: Modifica cualquier campo y haz clic en <strong>Aplicar JSON</strong>.
+      </div>
+      <div class="flex items-center gap-2.5">
+        <button
+          id="reset-json-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 text-white hover:bg-white/15 transition cursor-pointer"
+        >
+          Restablecer
+        </button>
+        <button
+          id="apply-json-btn"
+          type="button"
+          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-outside-lime text-outside-ink hover:bg-outside-lavender transition cursor-pointer"
+        >
+          Aplicar JSON
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    /**
+     * Sample Dataset 1: Preloaded Airport Loyalty Benchmark Report
+     */
+    const SAMPLE_AIRPORT_BENCHMARK = {
+      deliverableType: "benchmark-report",
+      metadata: {
+        title: "Benchmark Report: Clubes de Lealtad en Aeropuertos",
+        subtitle: "Análisis comparativo de fidelización, beneficios, experiencia en app y modelos de valor en referentes Skytrax, socios de Pudahuel y Latinoamérica",
+        stage: "Etapa 4 · Diseño de Soluciones",
+        date: "Noviembre 2026",
+        clientContext: "Ecosistema Aeroportuario / Pudahuel & Región",
+        author: "Outside Co. · Non-linear thinkers"
+      },
+      benchmarkQuestion: {
+        question: "¿Qué mecanismos de fidelización, beneficios, experiencia en app y modelos de valor utilizan los referentes aeroportuarios mejor evaluados en Skytrax, los operadores vinculados a Pudahuel (Groupe ADP y VINCI Airports) y el ecosistema de viaje/fidelización en Latinoamérica —y qué patrones e implicancias de diseño podemos reinterpretar (sin copiar) para un club de lealtad aeroportuario?",
+        guidingPrincipleLabel: "Principio Rector Outside",
+        guidingPrinciple: "El benchmark existe para aprender y reinterpretar, nunca para copiar. El valor precede a la herramienta y los comportamientos explican los resultados."
+      },
+      benchmarkUniverse: [
+        {
+          clusterTitle: "Líderes en Experiencia y Retail Aeroportuario (Skytrax)",
+          clusterTag: "Referencia Global",
+          accent: "lime",
+          summary: "Programas consolidados en terminales de alto tráfico comercial y experiencia de pasajero reconocida internacionalmente.",
+          items: [
+            {
+              name: "Changi Rewards (Singapur)",
+              role: "Referente global en premios Skytrax (ganador mundial 2026) y fidelización comercial aeroportuaria.",
+              focus: "Acumulación por gasto en terminal, e-vouchers, iShopChangi, estacionamiento y conversión a millas KrisFlyer."
+            },
+            {
+              name: "Heathrow Rewards (Londres)",
+              role: "Programa histórico de lealtad aeroportuaria conectado a compras, acceso y estacionamiento.",
+              focus: "Puntos en tiendas, restaurantes, cambio de divisas, Heathrow Parking y Heathrow Express con canje o millas."
+            }
+          ]
+        },
+        {
+          clusterTitle: "Operadores Vinculados a Pudahuel",
+          clusterTag: "Vínculo Accionario / Operador",
+          accent: "lavender",
+          summary: "Actores relevantes para la gobernanza, operación y visión de terminal vinculada a Nuevo Pudahuel.",
+          items: [
+            {
+              name: "Extime Rewards / Paris Aéroport (Groupe ADP)",
+              role: "Programa del accionista controlador de Nuevo Pudahuel, integrado con e-commerce/click & collect y servicios.",
+              focus: "Ventajas en extime.com, reserva anticipada de estacionamiento, click & collect gratuito, lounges y aliados."
+            },
+            {
+              name: "VINCI Airports (Operador Aeroportuario Global)",
+              role: "Operador aeroportuario global con fuerte foco en flujo de pasajeros, biometría y eficiencia operativa.",
+              focus: "Reducción de fricción en el paso por el terminal y datos operativos; sin un club comercial único estandarizado para pasajeros."
+            }
+          ]
+        },
+        {
+          clusterTitle: "Referentes de Fidelización y Viaje en Latinoamérica",
+          clusterTag: "Contexto Regional LATAM",
+          accent: "ink",
+          summary: "Dinámicas regionales de viaje y fidelización cotidiana donde compiten cercanía, inmediatez y uso móvil.",
+          items: [
+            {
+              name: "LATAM Pass (Ecosistema Aéreo y de Viaje LATAM)",
+              role: "Referente regional masivo de acumulación y canje vinculado a vuelos, finanzas y partners.",
+              focus: "Millas y puntos calificables con foco en relación aerolínea-pasajero antes que en el comercio físico del terminal."
+            },
+            {
+              name: "Dinámica Regional de Lealtad en LATAM",
+              role: "Ecosistemas mobile-first, wallets, pagos y convenios frecuentes orientados a valor inmediato.",
+              focus: "Preferencia por reglas simples, beneficios tangibles y baja fricción frente a esquemas de puntos complejos."
+            }
+          ]
+        }
+      ],
+      caseProfiles: [
+        {
+          reference: "Changi Rewards",
+          regionOrScope: "Singapur · Skytrax",
+          segment: "Líder Skytrax",
+          mechanismAndBenefits: "Programa gratuito por niveles (Member, Gold, Platinum, Monarch). Acumula por gasto en retail, gastronomía y servicios; canje en e-Vouchers, iShopChangi, estacionamiento, bonos de cumpleaños y conversión a millas KrisFlyer.",
+          appAndDigital: "Integrado a la Changi App y iShopChangi: credencial digital (e-Card), catálogo de canjes, pago/servicios y promociones contextuales del terminal.",
+          behaviorTarget: "Incrementar gasto en terminal, recurrencia de compra y uso del ecosistema digital/comercial.",
+          criticalReading: "Alta madurez comercial y variedad de salidas, pero umbrales altos para escalar de nivel pueden alejar al pasajero ocasional."
+        },
+        {
+          reference: "Heathrow Rewards",
+          regionOrScope: "Londres · Skytrax",
+          segment: "Líder Skytrax",
+          mechanismAndBenefits: "Acumulación de puntos en tiendas, restaurantes, cambio de moneda, Heathrow Parking, Heathrow Express y lounges. Canje por vales de compra, descuentos en estacionamiento o millas de aerolíneas asociadas.",
+          appAndDigital: "Integrado en la Heathrow App y cuenta My Heathrow: información de vuelo en tiempo real, tarjeta de recompensas, ofertas guardadas y reservas previas (Reserve & Collect, parking).",
+          behaviorTarget: "Capturar gasto antes y durante el viaje (incluyendo acceso y estacionamiento) y ofrecer canjes útiles.",
+          criticalReading: "Demuestra el valor de conectar servicios previos al embarque —como estacionamiento y transporte— con beneficios tangibles."
+        },
+        {
+          reference: "Extime Rewards (Groupe ADP)",
+          regionOrScope: "París · Socio Pudahuel",
+          segment: "Socio Pudahuel",
+          mechanismAndBenefits: "Programa de puntos y privilegios en compras en terminal y extime.com, descuentos por reserva anticipada de estacionamiento, click & collect gratuito, beneficios en lounges, bag wrap y aliados de viaje.",
+          appAndDigital: "App Paris Aéroport y extime.com con cuenta de cliente, wallet/tarjeta digital, mapa interactivo, tiempos de espera/vuelo, reserva de estacionamiento y compra anticipada para retiro.",
+          behaviorTarget: "Convertir tiempos de espera y planificación del viaje en compras anticipadas y uso repetido del ecosistema del aeropuerto.",
+          criticalReading: "Es el referente más cercano a un modelo de terminal comercial con capa digital y alianzas; su valor está en unir planificación y retiro."
+        },
+        {
+          reference: "VINCI Airports",
+          regionOrScope: "Global · Socio / Operador",
+          segment: "Socio Pudahuel",
+          mechanismAndBenefits: "No opera un club comercial unificado de lealtad de pasajero como marca única de consumo; articula iniciativas y servicios puntuales por aeropuerto o socio.",
+          appAndDigital: "Apps locales por aeropuerto y herramientas digitales enfocadas en flujo de pasajeros, información del viaje y gestión operativa respaldada por datos.",
+          behaviorTarget: "Reducir fricción operativa y acelerar el flujo de pasajeros por el terminal.",
+          criticalReading: "Tener escala aeroportuaria o ser socio operador no equivale a tener un club de lealtad activo ni un hábito de consumo fidelizado."
+        },
+        {
+          reference: "LATAM Pass y Dinámica LATAM",
+          regionOrScope: "Latinoamérica · Regional",
+          segment: "LATAM",
+          mechanismAndBenefits: "LATAM Pass concentra acumulación y canje (vuelos, tarjetas, comercios, upgrades, hoteles, lounges, shopping); en paralelo, LATAM impulsa recompensas inmediatas y mobile-first en consumo cotidiano.",
+          appAndDigital: "App móvil centrada en saldo, vencimientos, progreso de categoría, canjes, ofertas y gestión de cuenta del viajero.",
+          behaviorTarget: "Concentrar preferencia de vuelo y gasto cotidiano en una moneda de viaje o en beneficios de rápida activación.",
+          criticalReading: "En LATAM pesa mucho la inmediatez y la fricción baja; imitar una milla aérea suele ser débil si no resuelve el momento físico en el terminal."
+        }
+      ],
+      patternLibrary: [
+        {
+          name: "Pre-compra y retiro en terminal (Click & Collect + servicios previos)",
+          category: "Activación",
+          secondaryCategory: "Experiencia",
+          evidenceLevel: "Alta",
+          cases: ["Extime Rewards", "Heathrow Rewards"],
+          description: "Permitir reservar o comprar antes de llegar al aeropuerto (estacionamiento, productos de tienda, servicios del viaje) y activar el beneficio o retiro dentro del flujo real del pasajero.",
+          whyItWorks: "Reduce incertidumbre y fricción en momentos donde el usuario ya está organizando su traslado hacia el terminal.",
+          risks: "Si el retiro o validación en tienda o estacionamiento es lento o confuso, genera fricción justo antes de embarcar."
+        },
+        {
+          name: "Anclaje en servicios de alta recurrencia funcional",
+          category: "Retención",
+          secondaryCategory: "Engagement",
+          evidenceLevel: "Media-Alta",
+          cases: ["Heathrow Rewards", "Extime Rewards", "Changi Rewards"],
+          description: "Sostener el programa en categorías de uso repetido o necesidad práctica —como estacionamiento, alimentación/café o movilidad— más allá de compras esporádicas.",
+          whyItWorks: "El hábito se construye sobre necesidades reales y frecuentes, no sobre descuentos aislados difíciles de recordar.",
+          risks: "Depender de operadores o comercios con baja disposición a compartir datos o co-financiar el beneficio."
+        },
+        {
+          name: "App utilitaria como contenedor natural de la lealtad",
+          category: "Experiencia",
+          secondaryCategory: "Datos",
+          evidenceLevel: "Alta",
+          cases: ["Paris Aéroport / Extime", "Heathrow App", "Changi App"],
+          description: "Integrar cuenta, credencial/tarjeta digital y beneficios dentro de la app donde el viajero consulta su vuelo, mapa o servicios, evitando exigir una app separada solo para lealtad.",
+          whyItWorks: "El usuario abre la app por utilidad práctica; ahí el beneficio aparece en contexto sin forzar un hábito adicional.",
+          risks: "Saturar la app con promociones intrusivas que obstaculicen información urgente como vuelos, puertas o tiempos de espera."
+        },
+        {
+          name: "Moneda dual o convertible con salida práctica",
+          category: "Monetización",
+          secondaryCategory: "Comportamiento",
+          evidenceLevel: "Media-Alta",
+          cases: ["Heathrow Rewards", "Changi Rewards"],
+          description: "Permitir que el valor acumulado tenga salida tanto dentro del ecosistema (vales, servicios, estacionamiento) como en aliados relevantes de viaje o consumo.",
+          whyItWorks: "Evita que el usuario perciba que su saldo queda inmovilizado o sin uso posible antes de vencer.",
+          risks: "Tasas de conversión poco claras, vencimientos agresivos o múltiples monedas que confundan al usuario."
+        },
+        {
+          name: "Inmediatez y simplicidad percibida en el punto de uso",
+          category: "Comportamiento",
+          secondaryCategory: "Activación",
+          evidenceLevel: "Media",
+          cases: ["Extime Rewards", "Changi Rewards", "Dinámica LATAM"],
+          description: "Hacer visible qué se gana y cómo se activa al momento de decidir, combinando acumulación con ventajas claras y rápidas de entender.",
+          whyItWorks: "En contextos con prisa, poca frecuencia de viaje o alta competencia por atención, las mecánicas largas pierden tracción.",
+          risks: "Perder margen sin retorno si los beneficios directos no están ligados a recurrencia, registro de datos o categorías de mayor margen."
+        }
+      ],
+      antiPatternLibrary: [
+        {
+          title: "El 'catálogo infinito' de descuentos desconectados del viaje",
+          whatItIs: "Acumular decenas de convenios genéricos sin vínculo con los momentos reales del pasajero o acompañante.",
+          whyItFails: "Diluye la recordación y compite sin ventaja contextual frente a múltiples marcas que ofrecen descuentos similares."
+        },
+        {
+          title: "Diseñar solo para el viajero frecuente de alto gasto",
+          whatItIs: "Concentrar niveles o recompensas únicamente en quien viaja muchas veces o gasta montos elevados.",
+          whyItFails: "Deja sin propuesta clara al pasajero ocasional, familiar o acompañante, que representa gran parte del flujo y la vida del terminal."
+        },
+        {
+          title: "Exigir una app exclusiva de lealtad sin utilidad cotidiana",
+          whatItIs: "Pedir descargar y abrir una aplicación aparte únicamente para consultar puntos o cupones.",
+          whyItFails: "Sin utilidad práctica recurrente en el trayecto o visita, la adopción y el uso repetido caen rápidamente."
+        },
+        {
+          title: "Confundir presencia de marca o tecnología con vínculo de lealtad",
+          whatItIs: "Asumir que una marca reconocida, un terminal activo o una herramienta digital generan por sí solos registro y recurrencia.",
+          whyItFails: "El vínculo requiere valor percibido claro, activación simple y razones reales para volver a interactuar."
+        },
+        {
+          title: "Medir solo registros o 'puntos emitidos' en lugar de comportamiento y valor",
+          whatItIs: "Evaluar el éxito solo por cantidad de inscritos o puntos entregados, sin mirar uso efectivo ni impacto en el negocio.",
+          whyItFails: "Oculta programas con alta inscripción inicial pero baja recurrencia, escaso gasto incremental o costos difíciles de sostener."
+        }
+      ],
+      transferableLearnings: [
+        {
+          title: "El valor del club nace en los momentos del viaje, no en la cantidad de beneficios",
+          detail: "Un usuario que se traslada al aeropuerto, estaciona, come algo o compra en el terminal responde mejor a propuestas ancladas en esos momentos concretos que a un listado amplio de descuentos."
+        },
+        {
+          title: "La app debe resolver lo práctico primero y ofrecer valor después",
+          detail: "Cuando la experiencia digital ayuda a informarse, ubicarse o resolver servicios como estacionamiento y compras sin fricción, la lealtad se integra de forma natural."
+        },
+        {
+          title: "En Latinoamérica, la claridad y el valor tangible pesan más que la complejidad del programa",
+          detail: "Para generar adopción en nuestra realidad, la mecánica debe entenderse en segundos y el beneficio debe percibirse cercano y útil, evitando esquemas enredados."
+        },
+        {
+          title: "Los aliados y locales son parte del sistema, no solo un logo",
+          detail: "Un club aeroportuario gana escala cuando comercios, estacionamientos y partners tienen incentivos claros, activación simple en punto de venta y medición compartida."
+        }
+      ],
+      designInputs: [
+        {
+          number: "01",
+          title: "Definir el rol central del programa",
+          detail: "Priorizar con claridad qué debe mover primero: captación de base registrada, recurrencia y gasto en terminal (retail, gastronomía, estacionamiento, servicios), monetización de alianzas o una combinación explícita.",
+          targetArtifact: "Solution Thesis & Measurement Model"
+        },
+        {
+          number: "02",
+          title: "Mapear momentos del journey del pasajero y acompañante",
+          detail: "Ordenar qué valor y mensajes se activan antes de ir al aeropuerto, al llegar o estacionar, durante la espera/embarque y al regresar, evitando ofertas genéricas fuera de contexto.",
+          targetArtifact: "Experience Blueprint"
+        },
+        {
+          number: "03",
+          title: "Diseñar una mecánica simple y trazable desde el día uno",
+          detail: "Definir identificación sin fricción, activación clara en el punto de uso y medición desde el inicio (registro, activación, recurrencia, gasto incremental y retorno/costo por beneficio).",
+          targetArtifact: "Capability Map & Measurement Model"
+        },
+        {
+          number: "04",
+          title: "Estructurar el portafolio por origen y costo",
+          detail: "Combinar beneficios de alto atractivo y bajo costo marginal (convenios, experiencias, servicios propios) con incentivos más selectivos, cuidando márgenes y sostenibilidad comercial.",
+          targetArtifact: "Pattern Library & Value Architecture"
+        },
+        {
+          number: "05",
+          title: "Validar primero con un alcance acotado antes de escalar",
+          detail: "Probar mecánicas, mensajes y puntos de contacto clave con evidencia y ajustes rápidos antes de comprometer desarrollos complejos o acuerdos amplios.",
+          targetArtifact: "Pilot Plan"
+        }
+      ]
+    };
+
+    /**
+     * Sample Dataset 2: Subscription Retention Benchmark Report
+     * Demonstrates swapping JSON updates the entire visual layout without touching HTML/CSS.
+     */
+    const SAMPLE_SUBSCRIPTIONS_BENCHMARK = {
+      deliverableType: "benchmark-report",
+      metadata: {
+        title: "Benchmark Report: Retención Temprana en Suscripciones",
+        subtitle: "Mecanismos de activación de hábito, flexibilidad y valor percibido en modelos de suscripción digital y de membresía",
+        stage: "Etapa 4 · Diseño de Soluciones",
+        date: "Noviembre 2026",
+        clientContext: "Suscripciones y Membresías Recurrentes",
+        author: "Outside Co. · Non-linear thinkers"
+      },
+      benchmarkQuestion: {
+        question: "¿Qué mecanismos reducen la deserción en los primeros 90 días de una suscripción —y cómo podemos reinterpretarlos para convertir el uso inicial en hábito sostenido sin depender de descuentos agresivos?",
+        guidingPrincipleLabel: "Principio Rector Outside",
+        guidingPrinciple: "La retención comienza antes de la primera renovación: diseñar para modificar comportamientos observables que sostienen el valor."
+      },
+      benchmarkUniverse: [
+        {
+          clusterTitle: "Suscripciones Digitales y de Contenido",
+          clusterTag: "Recurrencia Digital",
+          accent: "lime",
+          summary: "Modelos enfocados en onboarding guiado, personalización temprana y señales de hábito.",
+          items: [
+            {
+              name: "Spotify / Plataformas de Audio y Contenido",
+              role: "Referente de descubrimiento guiado y hábitos cotidianos en movilidad y hogar.",
+              focus: "Curaduría temprana, listas vinculadas a momentos del día y resúmenes periódicos de uso."
+            },
+            {
+              name: "Duolingo / Aprendizaje Recurrente",
+              role: "Referente en micro-hábitos diarios y visibilidad del progreso.",
+              focus: "Rachas, metas cortas y retroalimentación inmediata sobre avance."
+            }
+          ]
+        },
+        {
+          clusterTitle: "Membresías Híbridas y Bienestar",
+          clusterTag: "Valor Físico + Digital",
+          accent: "lavender",
+          summary: "Membresías que combinan acceso físico, comunidad o servicios con recurrencia mensual.",
+          items: [
+            {
+              name: "Modelos Wellness & Fitness por Créditos/Planes",
+              role: "Referente de acompañamiento y frecuencia semanal.",
+              focus: "Acompañamiento inicial, reserva simple y beneficios complementarios de bienestar."
+            }
+          ]
+        },
+        {
+          clusterTitle: "Ecosistemas de Beneficios y Comercio",
+          clusterTag: "Valor Tangibles / Ahorro",
+          accent: "ink",
+          summary: "Suscripciones que justifican su cuota mediante convenios, entregas o ventajas tangibles.",
+          items: [
+            {
+              name: "Membresías de Comercio y Entrega Recurrente",
+              role: "Referente de recuperación rápida de la cuota.",
+              focus: "Beneficios visibles en las primeras compras y reglas transparentes de ahorro."
+            }
+          ]
+        }
+      ],
+      caseProfiles: [
+        {
+          reference: "Duolingo",
+          regionOrScope: "Global · EdTech Suscripción",
+          segment: "Digital",
+          mechanismAndBenefits: "Micro-sesiones diarias, metas ajustables, hitos visibles y beneficios de plan orientados a continuidad sin interrupciones.",
+          appAndDigital: "App móvil centrada en fricción mínima de inicio, recordatorios contextuales y progreso visual claro.",
+          behaviorTarget: "Construir frecuencia diaria o semanal en las primeras semanas de suscripción.",
+          criticalReading: "La gamificación funciona cuando refuerza un hábito real; forzar mecánicas sin valor percibido cansa al usuario."
+        },
+        {
+          reference: "Membresías de Comercio Recurrente",
+          regionOrScope: "Global / LATAM · Retail",
+          segment: "Comercio",
+          mechanismAndBenefits: "Ventajas recurrentes en categorías de compra frecuente, accesos preferentes y claridad sobre el valor obtenido mes a mes.",
+          appAndDigital: "Integración directa en checkout, cuenta de socio y resumen visible de beneficios aprovechados.",
+          behaviorTarget: "Acelerar la primera activación y aumentar la frecuencia de compra dentro del ecosistema.",
+          criticalReading: "Si el suscriptor no ve valor claro en el primer mes, el riesgo de baja en la primera renovación sube drásticamente."
+        }
+      ],
+      patternLibrary: [
+        {
+          name: "Activación de valor en los primeros 14 días",
+          category: "Activación",
+          secondaryCategory: "Retención",
+          evidenceLevel: "Alta",
+          cases: ["Duolingo", "Membresías de Comercio Recurrente"],
+          description: "Guiar al nuevo suscriptor hacia una primera experiencia útil y medible antes de que transcurran dos semanas desde el alta.",
+          whyItWorks: "Quien experimenta valor temprano tiene mayor probabilidad de repetir y renovar.",
+          risks: "Sobrecargar el onboarding con demasiados pasos o información."
+        },
+        {
+          name: "Visibilidad explícita del valor y progreso",
+          category: "Engagement",
+          secondaryCategory: "Comportamiento",
+          evidenceLevel: "Media-Alta",
+          cases: ["Duolingo", "Spotify"],
+          description: "Mostrar de forma simple qué ha logrado, usado o ahorrado el miembro durante su suscripción.",
+          whyItWorks: "Hace tangible el retorno de la membresía y reduce la duda al momento de renovar.",
+          risks: "Mostrar métricas vanidosas que no reflejan utilidad real para el usuario."
+        }
+      ],
+      antiPatternLibrary: [
+        {
+          title: "Prometer mucho y activar tarde",
+          whatItIs: "Dejar los beneficios principales o el acompañamiento para etapas avanzadas o requerir gestiones complejas para usarlos.",
+          whyItFails: "Muchos usuarios abandonan antes de descubrir el valor central de la suscripción."
+        },
+        {
+          title: "Tratar la renovación como un evento aislado de marketing",
+          whatItIs: "Reaccionar recién cuando vence el ciclo en lugar de observar señales tempranas de desenganche.",
+          whyItFails: "Cuando el hábito ya se perdió, el descuento de último minuto rara vez sostiene la relación."
+        }
+      ],
+      transferableLearnings: [
+        {
+          title: "El primer mes define gran parte de la permanencia",
+          detail: "Diseñar la entrada y las primeras semanas con foco en claridad y uso real es más efectivo que depender solo de campañas de retención al cierre."
+        },
+        {
+          title: "Observar comportamientos tempranos anticipa la deserción",
+          detail: "La baja o caída de frecuencia en interacciones clave es una señal temprana mucho más accionable que esperar la cancelación."
+        }
+      ],
+      designInputs: [
+        {
+          number: "01",
+          title: "Definir la señal temprana de activación",
+          detail: "Establecer qué acción concreta en las primeras semanas indica que el suscriptor encontró valor real.",
+          targetArtifact: "Measurement Model"
+        },
+        {
+          number: "02",
+          title: "Simplificar el camino al primer uso",
+          detail: "Eliminar fricciones en registro, acceso y primera redención o interacción.",
+          targetArtifact: "Experience Blueprint"
+        },
+        {
+          number: "03",
+          title: "Vincular beneficios a recurrencia, no a gasto aislado",
+          detail: "Premiar continuidad y uso relevante antes que promociones desconectadas del hábito.",
+          targetArtifact: "Design Principles"
+        }
+      ]
+    };
+
+    // Active state
+    let currentData = JSON.parse(JSON.stringify(SAMPLE_AIRPORT_BENCHMARK));
+    let activePatternCategory = "Todos";
+    let caseViewMode = "table"; // 'table' | 'cards'
+    let expandedCaseSet = new Set();
+
+    // DOM references
+    const deliverableRoot = document.getElementById("deliverable-root");
+    const headerMetaPills = document.getElementById("header-meta-pills");
+    const printMetaRight = document.getElementById("print-meta-right");
+    const footerDeliverableLine = document.getElementById("footer-deliverable-line");
+    const jumpNavLinks = document.getElementById("jump-nav-links");
+
+    const jsonDrawer = document.getElementById("json-drawer");
+    const jsonDrawerBackdrop = document.getElementById("json-drawer-backdrop");
+    const jsonTextarea = document.getElementById("json-editor-textarea");
+    const jsonErrorBox = document.getElementById("json-error-box");
+
+    const openJsonBtn = document.getElementById("open-json-btn");
+    const closeJsonBtn = document.getElementById("close-json-btn");
+    const printPdfBtn = document.getElementById("print-pdf-btn");
+    const applyJsonBtn = document.getElementById("apply-json-btn");
+    const resetJsonBtn = document.getElementById("reset-json-btn");
+    const formatJsonBtn = document.getElementById("format-json-btn");
+    const copyJsonBtn = document.getElementById("copy-json-btn");
+    const downloadJsonBtn = document.getElementById("download-json-btn");
+
+    // Toast helper
+    let toastTimer = null;
+    function showToast(message, type = "success") {
+      const banner = document.getElementById("toast-banner");
+      const dot = document.getElementById("toast-dot");
+      const msg = document.getElementById("toast-message");
+      msg.textContent = message;
+      dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${type === "error" ? "bg-rose-400" : "bg-outside-lime"}`;
+      banner.classList.remove("hidden");
+      banner.classList.add("flex");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+        banner.classList.remove("flex");
+      }, 3400);
+    }
+
+    // Escape HTML safely
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Evidence badge style
+    function getEvidenceBadgeClasses(level) {
+      const normalized = String(level || "").toLowerCase();
+      if (normalized.includes("alta") && !normalized.includes("media")) {
+        return "bg-outside-lime text-outside-ink border-outside-ink/15";
+      }
+      if (normalized.includes("media")) {
+        return "bg-outside-lavender/45 text-outside-ink border-outside-lavender";
+      }
+      return "bg-outside-alabaster text-outside-ink border-outside-border";
+    }
+
+    // Render navigation bar
+    function renderJumpNav(data) {
+      const sections = [
+        { id: "sec-question", label: "01 · Pregunta" },
+        { id: "sec-universe", label: "02 · Universo" },
+        { id: "sec-cases", label: "03 · Perfiles de Caso" },
+        { id: "sec-patterns", label: "04 · Pattern Library" },
+        { id: "sec-antipatterns", label: "05 · Anti-Patrones" },
+        { id: "sec-learnings", label: "06 · Aprendizajes" },
+        { id: "sec-inputs", label: "07 · Design Inputs" }
+      ];
+
+      jumpNavLinks.innerHTML = sections
+        .map(
+          (s, idx) => `
+          <a
+            href="#${s.id}"
+            class="px-3 py-1.5 rounded-lg whitespace-nowrap transition border ${
+              idx === 0
+                ? "bg-outside-ink text-outside-canvas border-outside-ink"
+                : "bg-outside-canvas text-outside-ink/80 hover:bg-outside-lavender/30 hover:text-outside-ink border-outside-border"
+            }"
+          >
+            ${escapeHtml(s.label)}
+          </a>`
+        )
+        .join("");
+    }
+
+    // Render metadata header & footer
+    function renderChromeMeta(data) {
+      const meta = data.metadata || {};
+      headerMetaPills.innerHTML = `
+        <span class="px-2.5 py-1 rounded-lg bg-outside-alabaster border border-outside-border text-outside-ink font-medium">
+          ${escapeHtml(meta.stage || "Etapa 4 · Diseño de Soluciones")}
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-outside-stone border border-outside-border text-outside-muted">
+          ${escapeHtml(meta.date || "")}
+        </span>
+      `;
+
+      printMetaRight.innerHTML = `
+        <div class="font-semibold text-outside-ink">${escapeHtml(meta.stage || "")}</div>
+        <div>${escapeHtml(meta.date || "")}</div>
+      `;
+
+      footerDeliverableLine.textContent = `${meta.title || "Benchmark Report"} · ${meta.stage || ""}`;
+    }
+
+    // Main renderer for the entire deliverable
+    function renderDeliverable(data) {
+      renderChromeMeta(data);
+      renderJumpNav(data);
+
+      const meta = data.metadata || {};
+      const q = data.benchmarkQuestion || {};
+      const universe = Array.isArray(data.benchmarkUniverse) ? data.benchmarkUniverse : [];
+      const cases = Array.isArray(data.caseProfiles) ? data.caseProfiles : [];
+      const patterns = Array.isArray(data.patternLibrary) ? data.patternLibrary : [];
+      const antiPatterns = Array.isArray(data.antiPatternLibrary) ? data.antiPatternLibrary : [];
+      const learnings = Array.isArray(data.transferableLearnings) ? data.transferableLearnings : [];
+      const inputs = Array.isArray(data.designInputs) ? data.designInputs : [];
+
+      // Collect unique categories for Pattern Library filter pills
+      const categorySet = new Set(["Todos"]);
+      patterns.forEach((p) => {
+        if (p.category) categorySet.add(p.category);
+        if (p.secondaryCategory) categorySet.add(p.secondaryCategory);
+      });
+      const categories = Array.from(categorySet);
+      if (!categories.includes(activePatternCategory)) {
+        activePatternCategory = "Todos";
+      }
+
+      const filteredPatterns =
+        activePatternCategory === "Todos"
+          ? patterns
+          : patterns.filter(
+              (p) => p.category === activePatternCategory || p.secondaryCategory === activePatternCategory
+            );
+
+      deliverableRoot.innerHTML = `
+        <!-- Executive Title Block -->
+        <section class="hero-card outside-grid-bg rounded-3xl bg-outside-ink text-outside-canvas p-6 sm:p-10 lg:p-12 border border-outside-ink shadow-editorial print-break-inside-avoid">
+          <div class="flex flex-wrap items-center gap-2.5 mb-5">
+            <span class="badge-print inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-outside-lime text-outside-ink">
+              <span class="w-1.5 h-1.5 rounded-full bg-outside-ink"></span>
+              ${escapeHtml((data.deliverableType || "benchmark-report").toUpperCase())}
+            </span>
+            <span class="badge-print px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-outside-lavender border border-white/15">
+              ${escapeHtml(meta.stage || "Etapa 4 · Diseño de Soluciones")}
+            </span>
+            ${
+              meta.date
+                ? `<span class="px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-white/75 border border-white/10">${escapeHtml(meta.date)}</span>`
+                : ""
+            }
+          </div>
+
+          <div class="max-w-4xl">
+            <h1 class="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] leading-[1.12] text-white">
+              ${escapeHtml(meta.title || "Benchmark Report")}
+            </h1>
+            ${
+              meta.subtitle
+                ? `<p class="mt-3.5 text-sm sm:text-base lg:text-lg text-white/80 leading-relaxed max-w-3xl">${escapeHtml(meta.subtitle)}</p>`
+                : ""
+            }
+          </div>
+
+          <div class="mt-7 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-white/70">
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+              ${
+                meta.clientContext
+                  ? `<div><span class="text-outside-lavender font-semibold">Contexto:</span> ${escapeHtml(meta.clientContext)}</div>`
+                  : ""
+              }
+              ${
+                meta.author
+                  ? `<div><span class="text-outside-lavender font-semibold">Firma:</span> ${escapeHtml(meta.author)}</div>`
+                  : ""
+              }
+            </div>
+            <div class="flex items-center gap-4 text-white/80 font-medium">
+              <span>${universe.length} clusters</span>
+              <span>·</span>
+              <span>${cases.length} casos</span>
+              <span>·</span>
+              <span>${patterns.length} patrones</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1. BENCHMARK QUESTION -->
+        <section id="sec-question" class="scroll-mt-32 space-y-4 print-break-inside-avoid">
+          <div class="flex items-baseline justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">01 · Pregunta de Benchmark</span>
+              <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Benchmark Question</h2>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div class="lg:col-span-8 rounded-2xl bg-white border border-outside-border p-6 sm:p-7 shadow-editorial flex flex-col justify-center">
+              <p class="text-base sm:text-lg lg:text-xl font-medium text-outside-ink leading-relaxed">
+                “${escapeHtml(q.question || "")}”
+              </p>
+            </div>
+
+            <div class="lg:col-span-4 rounded-2xl bg-outside-lavender/35 border border-outside-lavender p-6 sm:p-7 flex flex-col justify-between">
+              <div>
+                <span class="badge-print inline-block px-2.5 py-1 rounded-lg bg-outside-ink text-outside-lime text-[11px] font-bold uppercase tracking-wider">
+                  ${escapeHtml(q.guidingPrincipleLabel || "Principio Rector Outside")}
+                </span>
+                <p class="mt-3.5 text-sm sm:text-[15px] font-semibold text-outside-ink leading-relaxed">
+                  ${escapeHtml(q.guidingPrinciple || "")}
+                </p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-outside-ink/10 text-[11px] font-medium text-outside-muted">
+                Observar → Adaptar → Sintetizar
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. BENCHMARK UNIVERSE -->
+        <section id="sec-universe" class="scroll-mt-32 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">02 · Universo Analizado</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Benchmark Universe</h2>
+            <p class="text-sm text-outside-muted mt-1 max-w-3xl">
+              Selección intencional de referentes comparables y dinámicas de mercado para contrastar mecánicas, contexto y pertinencia.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${universe
+              .map((cluster) => {
+                const tagStyle =
+                  cluster.accent === "lime"
+                    ? "bg-outside-lime text-outside-ink"
+                    : cluster.accent === "lavender"
+                    ? "bg-outside-lavender text-outside-ink"
+                    : "bg-outside-ink text-outside-canvas";
+
+                return `
+                  <article class="print-break-inside-avoid rounded-2xl bg-white border border-outside-border p-5 sm:p-6 shadow-editorial flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-center justify-between gap-2 mb-3">
+                        <span class="badge-print px-2.5 py-0.5 rounded-full text-[11px] font-bold ${tagStyle}">
+                          ${escapeHtml(cluster.clusterTag || "Referentes")}
+                        </span>
+                      </div>
+                      <h3 class="font-display font-bold text-lg text-outside-ink leading-snug">
+                        ${escapeHtml(cluster.clusterTitle || "")}
+                      </h3>
+                      ${
+                        cluster.summary
+                          ? `<p class="text-xs sm:text-sm text-outside-muted mt-1.5 leading-relaxed">${escapeHtml(cluster.summary)}</p>`
+                          : ""
+                      }
+
+                      <div class="mt-4 pt-4 border-t border-outside-border/80 space-y-3.5">
+                        ${(cluster.items || [])
+                          .map(
+                            (item) => `
+                            <div class="rounded-xl bg-outside-stone/75 p-3.5 border border-outside-border/60">
+                              <div class="font-display font-bold text-sm text-outside-ink">${escapeHtml(item.name || "")}</div>
+                              <p class="text-xs text-outside-ink/85 mt-1 leading-relaxed">${escapeHtml(item.role || "")}</p>
+                              ${
+                                item.focus
+                                  ? `<p class="text-[11px] text-outside-muted mt-1.5 leading-snug"><strong class="text-outside-ink">Foco:</strong> ${escapeHtml(item.focus)}</p>`
+                                  : ""
+                              }
+                            </div>`
+                          )
+                          .join("")}
+                      </div>
+                    </div>
+                  </article>`;
+              })
+              .join("")}
+          </div>
+        </section>
+
+        <!-- 3. CASE PROFILES -->
+        <section id="sec-cases" class="scroll-mt-32 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">03 · Análisis Comparativo</span>
+              <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Case Profiles</h2>
+              <p class="text-sm text-outside-muted mt-1">
+                Mecanismos, beneficios, experiencia en app y lectura crítica de cada referente.
+              </p>
+            </div>
+
+            <!-- View Mode Toggle (Table vs Cards) -->
+            <div class="no-print inline-flex rounded-xl bg-outside-alabaster p-1 border border-outside-border self-start sm:self-auto">
+              <button
+                id="view-table-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  caseViewMode === "table"
+                    ? "bg-outside-ink text-outside-canvas shadow-xs"
+                    : "text-outside-muted hover:text-outside-ink"
+                }"
+              >
+                Tabla Comparativa
+              </button>
+              <button
+                id="view-cards-btn"
+                type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+                  caseViewMode === "cards"
+                    ? "bg-outside-ink text-outside-canvas shadow-xs"
+                    : "text-outside-muted hover:text-outside-ink"
+                }"
+              >
+                Fichas Ejecutivas
+              </button>
+            </div>
+          </div>
+
+          <!-- Comparison Table (shown on desktop or when table mode is active, plus mobile cards for readability) -->
+          <div id="cases-table-container" class="${caseViewMode === "table" ? "hidden md:block" : "hidden"} rounded-2xl bg-white border border-outside-border shadow-editorial overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-outside-stone border-b border-outside-border text-xs font-display font-bold uppercase tracking-wider text-outside-ink">
+                    <th class="py-3.5 px-4 w-[17%]">Referente</th>
+                    <th class="py-3.5 px-4 w-[27%]">Mecanismo y Beneficios</th>
+                    <th class="py-3.5 px-4 w-[25%]">App y Experiencia Digital</th>
+                    <th class="py-3.5 px-4 w-[31%]">Comportamiento y Lectura Crítica</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-outside-border text-xs sm:text-sm align-top">
+                  ${cases
+                    .map(
+                      (c) => `
+                      <tr class="hover:bg-outside-alabaster/45 transition">
+                        <td class="py-4 px-4">
+                          <div class="font-display font-bold text-outside-ink text-sm">${escapeHtml(c.reference || "")}</div>
+                          <div class="text-[11px] text-outside-muted mt-0.5">${escapeHtml(c.regionOrScope || "")}</div>
+                          ${
+                            c.segment
+                              ? `<span class="badge-print inline-block mt-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-outside-alabaster text-outside-ink border border-outside-border">${escapeHtml(c.segment)}</span>`
+                              : ""
+                          }
+                        </td>
+                        <td class="py-4 px-4 text-outside-ink/90 leading-relaxed">
+                          ${escapeHtml(c.mechanismAndBenefits || "")}
+                        </td>
+                        <td class="py-4 px-4 text-outside-ink/90 leading-relaxed">
+                          ${escapeHtml(c.appAndDigital || "")}
+                        </td>
+                        <td class="py-4 px-4 space-y-2 leading-relaxed">
+                          <div class="rounded-lg bg-outside-stone/80 p-2.5 border border-outside-border/60">
+                            <span class="text-[11px] font-bold uppercase tracking-wide text-outside-muted block">Comportamiento objetivo</span>
+                            <span class="text-xs text-outside-ink">${escapeHtml(c.behaviorTarget || "")}</span>
+                          </div>
+                          <p class="text-xs text-outside-ink/85">
+                            <strong class="text-outside-ink">Lectura Outside:</strong> ${escapeHtml(c.criticalReading || "")}
+                          </p>
+                        </td>
+                      </tr>`
+                    )
+                    .join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Executive Expandable Cards (always visible on small screens, or on any screen when Cards mode is chosen) -->
+          <div id="cases-cards-container" class="${caseViewMode === "cards" ? "grid grid-cols-1 md:grid-cols-2 gap-4" : "grid grid-cols-1 gap-4 md:hidden"}">
+            ${cases
+              .map((c, idx) => {
+                const isExpanded = caseViewMode === "cards" || expandedCaseSet.has(idx);
+                return `
+                  <article class="print-break-inside-avoid rounded-2xl bg-white border border-outside-border p-5 shadow-editorial flex flex-col justify-between">
+                    <div>
+                      <div class="flex items-start justify-between gap-3">
+                        <div>
+                          <span class="badge-print inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-outside-lavender/45 text-outside-ink">
+                            ${escapeHtml(c.segment || "Caso")}
+                          </span>
+                          <h3 class="font-display font-bold text-base text-outside-ink mt-1.5">${escapeHtml(c.reference || "")}</h3>
+                          <p class="text-xs text-outside-muted">${escapeHtml(c.regionOrScope || "")}</p>
+                        </div>
+                        <button
+                          type="button"
+                          data-case-idx="${idx}"
+                          class="case-toggle-btn no-print px-2.5 py-1 rounded-lg text-xs font-semibold bg-outside-alabaster hover:bg-outside-lavender/35 text-outside-ink border border-outside-border cursor-pointer transition"
+                        >
+                          ${isExpanded ? "Menos" : "Detalle"}
+                        </button>
+                      </div>
+
+                      <div class="mt-3.5 rounded-xl bg-outside-stone/80 p-3 border border-outside-border/60">
+                        <div class="text-[11px] font-bold uppercase tracking-wide text-outside-muted">Comportamiento objetivo</div>
+                        <p class="text-xs sm:text-sm text-outside-ink mt-0.5 leading-relaxed">${escapeHtml(c.behaviorTarget || "")}</p>
+                      </div>
+
+                      <div class="${isExpanded ? "mt-3.5 space-y-3" : "hidden"} text-xs sm:text-sm">
+                        <div>
+                          <div class="font-semibold text-outside-ink">Mecanismo y Beneficios</div>
+                          <p class="text-outside-ink/85 mt-0.5 leading-relaxed">${escapeHtml(c.mechanismAndBenefits || "")}</p>
+                        </div>
+                        <div>
+                          <div class="font-semibold text-outside-ink">App y Experiencia Digital</div>
+                          <p class="text-outside-ink/85 mt-0.5 leading-relaxed">${escapeHtml(c.appAndDigital || "")}</p>
+                        </div>
+                        <div class="pt-2 border-t border-outside-border/70">
+                          <div class="font-semibold text-outside-ink">Lectura Crítica Outside</div>
+                          <p class="text-outside-ink/85 mt-0.5 leading-relaxed">${escapeHtml(c.criticalReading || "")}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </article>`;
+              })
+              .join("")}
+          </div>
+        </section>
+
+        <!-- 4. PATTERN LIBRARY -->
+        <section id="sec-patterns" class="scroll-mt-32 space-y-5">
+          <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">04 · Mecanismos Recurrentes</span>
+              <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Pattern Library</h2>
+              <p class="text-sm text-outside-muted mt-1">
+                Patrones observados con evidencia, por qué funcionan y riesgos a vigilar. Filtra por categoría.
+              </p>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="pattern-filter-pills" class="no-print flex flex-wrap items-center gap-1.5">
+              ${categories
+                .map((cat) => {
+                  const active = cat === activePatternCategory;
+                  return `
+                    <button
+                      type="button"
+                      data-category="${escapeHtml(cat)}"
+                      class="pattern-filter-btn px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer border ${
+                        active
+                          ? "bg-outside-ink text-outside-lime border-outside-ink"
+                          : "bg-white text-outside-ink/80 hover:bg-outside-lavender/30 border-outside-border"
+                      }"
+                    >
+                      ${escapeHtml(cat)}
+                    </button>`;
+                })
+                .join("")}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${filteredPatterns
+              .map(
+                (p) => `
+                <article class="print-break-inside-avoid rounded-2xl bg-white border border-outside-border p-5 sm:p-6 shadow-editorial flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="badge-print px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-outside-alabaster text-outside-ink border border-outside-border">
+                          ${escapeHtml(p.category || "Patrón")}
+                        </span>
+                        ${
+                          p.secondaryCategory
+                            ? `<span class="badge-print px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-outside-stone text-outside-muted border border-outside-border/70">${escapeHtml(p.secondaryCategory)}</span>`
+                            : ""
+                        }
+                      </div>
+                      <span class="badge-print px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getEvidenceBadgeClasses(p.evidenceLevel)}">
+                        Evidencia: ${escapeHtml(p.evidenceLevel || "Media")}
+                      </span>
+                    </div>
+
+                    <h3 class="font-display font-bold text-lg text-outside-ink leading-snug">
+                      ${escapeHtml(p.name || "")}
+                    </h3>
+                    <p class="text-xs sm:text-sm text-outside-ink/90 mt-2 leading-relaxed">
+                      ${escapeHtml(p.description || "")}
+                    </p>
+
+                    <div class="mt-4 space-y-2.5 text-xs sm:text-[13px]">
+                      <div class="rounded-xl bg-outside-stone/75 p-3 border border-outside-border/60">
+                        <span class="font-bold text-outside-ink">Por qué funciona:</span>
+                        <span class="text-outside-ink/85"> ${escapeHtml(p.whyItWorks || "")}</span>
+                      </div>
+                      <div class="rounded-xl bg-outside-alabaster/75 p-3 border border-outside-border/60">
+                        <span class="font-bold text-outside-ink">Riesgos:</span>
+                        <span class="text-outside-ink/85"> ${escapeHtml(p.risks || "")}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  ${
+                    Array.isArray(p.cases) && p.cases.length > 0
+                      ? `<div class="pt-3 border-t border-outside-border/70 flex flex-wrap items-center gap-1.5 text-[11px] text-outside-muted">
+                          <span class="font-semibold text-outside-ink">Casos:</span>
+                          ${p.cases.map((cName) => `<span class="px-2 py-0.5 rounded-md bg-outside-stone border border-outside-border/60 text-outside-ink">${escapeHtml(cName)}</span>`).join("")}
+                        </div>`
+                      : ""
+                  }
+                </article>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- 5. ANTI-PATTERN LIBRARY -->
+        <section id="sec-antipatterns" class="scroll-mt-32 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">05 · Qué Evitar</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Anti-Pattern Library</h2>
+            <p class="text-sm text-outside-muted mt-1">
+              Prácticas recurrentes que erosionan valor, generan fricción o desvían la decisión estratégica.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${antiPatterns
+              .map(
+                (ap, i) => `
+                <article class="print-break-inside-avoid rounded-2xl bg-outside-alabaster border border-outside-ink/20 p-5 flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="badge-print inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-outside-ink text-outside-lavender">
+                        <svg class="w-3.5 h-3.5 text-outside-lime" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                        </svg>
+                        Anti-Patrón ${String(i + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <h3 class="font-display font-bold text-base text-outside-ink leading-snug">
+                      ${escapeHtml(ap.title || "")}
+                    </h3>
+                    ${
+                      ap.whatItIs
+                        ? `<p class="text-xs text-outside-muted mt-2 leading-relaxed"><strong class="text-outside-ink">En qué consiste:</strong> ${escapeHtml(ap.whatItIs)}</p>`
+                        : ""
+                    }
+                  </div>
+                  <div class="mt-3.5 pt-3 border-t border-outside-border text-xs text-outside-ink leading-relaxed">
+                    <strong class="text-outside-ink">Por qué falla:</strong> ${escapeHtml(ap.whyItFails || "")}
+                  </div>
+                </article>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- 6. TRANSFERABLE LEARNINGS -->
+        <section id="sec-learnings" class="scroll-mt-32 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">06 · Reinterpretación Contextual</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Transferable Learnings</h2>
+            <p class="text-sm text-outside-muted mt-1">
+              Síntesis accionable de aprendizajes traducidos al contexto, comportamientos y fricciones reales.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${learnings
+              .map(
+                (item, idx) => `
+                <article class="print-break-inside-avoid rounded-2xl bg-white border border-outside-border p-5 sm:p-6 shadow-editorial flex items-start gap-4">
+                  <div class="badge-print w-9 h-9 rounded-xl bg-outside-lime text-outside-ink font-display font-extrabold text-sm flex items-center justify-center shrink-0 border border-outside-ink/10">
+                    ${String(idx + 1).padStart(2, "0")}
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-base text-outside-ink leading-snug">
+                      ${escapeHtml(item.title || "")}
+                    </h3>
+                    <p class="text-xs sm:text-sm text-outside-ink/85 mt-1.5 leading-relaxed">
+                      ${escapeHtml(item.detail || "")}
+                    </p>
+                  </div>
+                </article>`
+              )
+              .join("")}
+          </div>
+        </section>
+
+        <!-- 7. DESIGN INPUTS -->
+        <section id="sec-inputs" class="scroll-mt-32 space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">07 · Puente hacia Etapa 4</span>
+            <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Design Inputs</h2>
+            <p class="text-sm text-outside-muted mt-1">
+              Decisiones e insumos directos para alimentar Pattern Library, Design Principles y Solution Blueprint.
+            </p>
+          </div>
+
+          <div class="rounded-3xl bg-outside-stone border border-outside-border p-4 sm:p-6 space-y-3.5">
+            ${inputs
+              .map(
+                (inp, idx) => `
+                <div class="print-break-inside-avoid rounded-2xl bg-white border border-outside-border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div class="flex items-start gap-4">
+                    <span class="badge-print px-3 py-1.5 rounded-xl bg-outside-ink text-outside-lime font-display font-extrabold text-xs sm:text-sm shrink-0">
+                      ${escapeHtml(inp.number || String(idx + 1).padStart(2, "0"))}
+                    </span>
+                    <div>
+                      <h3 class="font-display font-bold text-base text-outside-ink">${escapeHtml(inp.title || "")}</h3>
+                      <p class="text-xs sm:text-sm text-outside-ink/85 mt-1 leading-relaxed">${escapeHtml(inp.detail || "")}</p>
+                    </div>
+                  </div>
+                  ${
+                    inp.targetArtifact
+                      ? `<span class="badge-print self-start sm:self-center shrink-0 px-3 py-1 rounded-full text-[11px] font-bold bg-outside-lavender/40 text-outside-ink border border-outside-lavender">
+                          ${escapeHtml(inp.targetArtifact)}
+                        </span>`
+                      : ""
+                  }
+                </div>`
+              )
+              .join("")}
+          </div>
+        </section>
+      `;
+
+      bindInteractiveEvents();
+    }
+
+    // Bind dynamic events inside rendered sections
+    function bindInteractiveEvents() {
+      // Pattern category filter pills
+      document.querySelectorAll(".pattern-filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activePatternCategory = btn.getAttribute("data-category") || "Todos";
+          renderDeliverable(currentData);
+        });
+      });
+
+      // Case view mode toggle
+      const tableBtn = document.getElementById("view-table-btn");
+      const cardsBtn = document.getElementById("view-cards-btn");
+      if (tableBtn) {
+        tableBtn.addEventListener("click", () => {
+          caseViewMode = "table";
+          renderDeliverable(currentData);
+        });
+      }
+      if (cardsBtn) {
+        cardsBtn.addEventListener("click", () => {
+          caseViewMode = "cards";
+          renderDeliverable(currentData);
+        });
+      }
+
+      // Case card expand/collapse
+      document.querySelectorAll(".case-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.getAttribute("data-case-idx"));
+          if (expandedCaseSet.has(idx)) {
+            expandedCaseSet.delete(idx);
+          } else {
+            expandedCaseSet.add(idx);
+          }
+          renderDeliverable(currentData);
+        });
+      });
+    }
+
+    // JSON Drawer controls
+    function openJsonDrawer() {
+      jsonErrorBox.classList.add("hidden");
+      jsonErrorBox.textContent = "";
+      jsonTextarea.value = JSON.stringify(currentData, null, 2);
+      jsonDrawerBackdrop.classList.remove("hidden");
+      requestAnimationFrame(() => {
+        jsonDrawer.classList.remove("translate-x-full");
+      });
+    }
+
+    function closeJsonDrawer() {
+      jsonDrawer.classList.add("translate-x-full");
+      setTimeout(() => {
+        jsonDrawerBackdrop.classList.add("hidden");
+      }, 280);
+    }
+
+    function applyJsonFromEditor() {
+      try {
+        const parsed = JSON.parse(jsonTextarea.value);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          throw new Error("El JSON raíz debe ser un objeto válido.");
+        }
+        currentData = parsed;
+        activePatternCategory = "Todos";
+        expandedCaseSet.clear();
+        jsonErrorBox.classList.add("hidden");
+        renderDeliverable(currentData);
+        closeJsonDrawer();
+        showToast("JSON aplicado correctamente al entregable.");
+      } catch (err) {
+        jsonErrorBox.textContent = `Error de sintaxis o estructura JSON: ${err.message}`;
+        jsonErrorBox.classList.remove("hidden");
+      }
+    }
+
+    openJsonBtn.addEventListener("click", openJsonDrawer);
+    closeJsonBtn.addEventListener("click", closeJsonDrawer);
+    jsonDrawerBackdrop.addEventListener("click", closeJsonDrawer);
+    applyJsonBtn.addEventListener("click", applyJsonFromEditor);
+
+    resetJsonBtn.addEventListener("click", () => {
+      currentData = JSON.parse(JSON.stringify(SAMPLE_AIRPORT_BENCHMARK));
+      jsonTextarea.value = JSON.stringify(currentData, null, 2);
+      jsonErrorBox.classList.add("hidden");
+      activePatternCategory = "Todos";
+      renderDeliverable(currentData);
+      showToast("Restablecido al Benchmark Report de Aeropuertos.");
+    });
+
+    formatJsonBtn.addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(jsonTextarea.value);
+        jsonTextarea.value = JSON.stringify(parsed, null, 2);
+        jsonErrorBox.classList.add("hidden");
+        showToast("JSON formateado.");
+      } catch (err) {
+        jsonErrorBox.textContent = `No se puede formatear: ${err.message}`;
+        jsonErrorBox.classList.remove("hidden");
+      }
+    });
+
+    copyJsonBtn.addEventListener("click", () => {
+      try {
+        jsonTextarea.select();
+        jsonTextarea.setSelectionRange(0, jsonTextarea.value.length);
+        document.execCommand("copy");
+        showToast("JSON copiado al portapapeles.");
+      } catch (err) {
+        showToast("No fue posible copiar el JSON.", "error");
+      }
+    });
+
+    downloadJsonBtn.addEventListener("click", () => {
+      try {
+        const blob = new Blob([jsonTextarea.value], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const slug = (currentData.metadata?.title || "outside-deliverable")
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "");
+        a.href = url;
+        a.download = `${slug || "outside-deliverable"}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Archivo .json descargado.");
+      } catch (err) {
+        showToast("Error al descargar el archivo JSON.", "error");
+      }
+    });
+
+    // Sample dataset switcher buttons
+    document.querySelectorAll(".sample-switch-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sampleKey = btn.getAttribute("data-sample");
+        if (sampleKey === "subscriptions") {
+          currentData = JSON.parse(JSON.stringify(SAMPLE_SUBSCRIPTIONS_BENCHMARK));
+          showToast("Cargado sample: Suscripciones Benchmark.");
+        } else {
+          currentData = JSON.parse(JSON.stringify(SAMPLE_AIRPORT_BENCHMARK));
+          showToast("Cargado sample: Aeropuertos Benchmark.");
+        }
+        activePatternCategory = "Todos";
+        jsonErrorBox.classList.add("hidden");
+        jsonTextarea.value = JSON.stringify(currentData, null, 2);
+        renderDeliverable(currentData);
+      });
+    });
+
+    // Print / Save PDF button
+    printPdfBtn.addEventListener("click", () => {
+      window.print();
+    });
+
+    // Initial render
+    window.addEventListener("DOMContentLoaded", () => {
+      renderDeliverable(currentData);
+    });
+  </script>
+</body>
+</html>
