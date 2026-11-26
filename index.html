@@ -267,28 +267,28 @@
         class="p-2 rounded-xl text-outside-lavender hover:text-white hover:bg-white/10 transition cursor-pointer"
       >
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-        </svg>
-      </button>
-    </div>
-
-    <!-- Sample Switcher & File Actions -->
-    <div class="px-5 py-3 bg-[#171421] border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-white/60 font-medium">Dataset de ejemplo:</span>
         <button
           type="button"
-          data-sample="airport"
-          class="sample-switch-btn px-3 py-1.5 rounded-lg font-semibold bg-outside-lavender text-outside-ink hover:bg-outside-lime transition cursor-pointer"
+          data-sample="cduc"
+          class="sample-switch-btn px-3 py-1.5 rounded-lg font-semibold bg-outside-lime text-outside-ink hover:bg-outside-lavender transition cursor-pointer"
         >
-          Aeropuertos Benchmark
+          CDUC Benchmark
         </button>
         <button
           type="button"
-          data-sample="subscriptions"
+          data-sample="airport"
           class="sample-switch-btn px-3 py-1.5 rounded-lg font-semibold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
         >
-          Suscripciones Benchmark
+          Pudahuel Aeropuerto
+        </button>
+        <button
+          type="button"
+          data-sample="blank"
+          class="sample-switch-btn px-3 py-1.5 rounded-lg font-semibold bg-white/10 text-outside-lavender hover:bg-white/20 transition cursor-pointer"
+        >
+          Plantilla en Blanco
         </button>
       </div>
 
@@ -356,7 +356,254 @@
 
   <script>
     /**
-     * Sample Dataset 1: Preloaded Airport Loyalty Benchmark Report
+     * Default Dataset: CDUC Benchmark Report (Preloaded Active Payload)
+     */
+    const SAMPLE_CDUC_BENCHMARK = {
+      deliverableType: "benchmark-report",
+      metadata: {
+        title: "Benchmark Report: Club Deportivo Universidad Católica (CDUC)",
+        subtitle: "Competencia en clubes de colonia, clubes privados, wellness de alto estándar y referentes internacionales (Argentina, Perú, Brasil y globales)",
+        frameworkStage: "Etapa 4 · Diseño de Soluciones",
+        deliverable: "Benchmark Report v1.0",
+        client: "Club Deportivo Universidad Católica (CDUC)",
+        date: "Noviembre 2026",
+        owner: "OUTSIDE CO. · Non-linear thinkers"
+      },
+      benchmarkQuestion: "¿Cómo estructuran su membresía, sus programas de beneficios, la experiencia en app de socios y la generación de valor los clubes de colonia, clubes privados y gimnasios/clubes de bienestar de alto estándar —observando primero Argentina, Perú y Brasil y luego referentes internacionales comparables—, y qué patrones e implicancias de diseño puede reinterpretar el Club Deportivo Universidad Católica (CDUC) para evolucionar de un club deportivo de liderazgo consolidado hacia una comunidad familiar activa con mayor pertenencia, recurrencia y LTV familiar?",
+      guidingPrinciple: "El benchmark existe para aprender y reinterpretar, nunca para copiar. En el CDUC, la ventaja competitiva no se juega en sumar infraestructura ni en competir solo contra otros clubes por socios o hinchas, sino en capturar el tiempo libre familiar y convertir la identidad UC, la comunidad y la formación de los hijos en motores de pertenencia, recurrencia y LTV familiar.",
+      benchmarkUniverse: [
+        {
+          clusterTitle: "Argentina",
+          clusterTag: "Clubes de Colonia y Tradición Familiar",
+          accent: "lime",
+          summary: "Clubes deportivos y sociales con fuerte arraigo comunitario, vida familiar, actividades/colonias y continuidad entre generaciones.",
+          items: [
+            {
+              name: "Club Universitario de Buenos Aires (CUBA)",
+              role: "Referente de comunidad institucional, sedes urbanas y de campo/verano con vida familiar y programas estacionales.",
+              focus: "Membresía de pertenencia, igualdad de socias plenas, actividades para familias/hijos y convenios de reciprocidad."
+            },
+            {
+              name: "Clubes Sociales y Familiares de Tradición (CASI / SIC)",
+              role: "Referentes de sociabilidad multigeneracional y continuidad del vínculo familiar a lo largo del ciclo de vida.",
+              focus: "Comunidad familiar, transmisión de identidad entre generaciones y hábitos compartidos de fin de semana."
+            }
+          ]
+        },
+        {
+          clusterTitle: "Perú",
+          clusterTag: "Clubes Privados y Servicios Integrados",
+          accent: "lavender",
+          summary: "Clubes privados de alto arraigo familiar donde la experiencia cotidiana, los servicios y la app móvil sostienen el uso frecuente.",
+          items: [
+            {
+              name: "Club de Regatas 'Lima' (CRL)",
+              role: "Club privado social y deportivo con fuerte tradición familiar, oferta multideportiva y servicios cotidianos para socios.",
+              focus: "Membresía familiar, beneficios y convenios para asociados, vida social y app móvil para reservas y comunicación."
+            }
+          ]
+        },
+        {
+          clusterTitle: "Brasil",
+          clusterTag: "Clubes Multideporte de Escala",
+          accent: "ink",
+          summary: "Grandes clubes urbanos con diversidad disciplinaria y estructuras de membresía orientadas a socios y grupos familiares.",
+          items: [
+            {
+              name: "Esporte Clube Pinheiros",
+              role: "Referente brasileño de escala multideporte y vida social/familiar en un entorno urbano de alta demanda.",
+              focus: "Esquema de membresía/títulos para socios y familias, amplia cartera de disciplinas y convivencia comunitaria."
+            }
+          ]
+        },
+        {
+          clusterTitle: "Referentes Internacionales Comparables",
+          clusterTag: "Wellness y Clubes Familiares Globales",
+          accent: "lime",
+          summary: "Clubes de bienestar, raqueta y estilo de vida de alto estándar que combinan membresía familiar, programación infantil y app operativa.",
+          items: [
+            {
+              name: "David Lloyd Clubs (Europa)",
+              role: "Operador europeo de clubes familiares, raqueta y bienestar enfocado en rutina semanal y familias con hijos.",
+              focus: "Planes escalonados y familiares, clases/actividades infantiles, espacios de encuentro y app para reservas y membresía."
+            },
+            {
+              name: "Life Time (EE. UU.)",
+              role: "Modelo estadounidense de estilo de vida y bienestar con membresías familiares/dependientes y gestión digital del vínculo.",
+              focus: "Agregación familiar, programas infantiles, reserva/consumo vía app y opciones de pausa o transición para evitar bajas."
+            }
+          ]
+        }
+      ],
+      caseProfiles: [
+        {
+          reference: "CUBA (Argentina)",
+          regionOrScope: "Argentina · Club Deportivo y Social",
+          segment: "Clubes de Colonia y Tradición",
+          mechanismAndBenefits: "Membresía con fuerte sentido de pertenencia institucional y familiar, socias plenas, programas estacionales/de campo y reciprocidad o beneficios vinculados a la vida del club.",
+          appAndDigital: "Gestión digital de socios, inscripciones a programas/colonias y canales de comunicación institucional para el socio y su familia.",
+          behaviorTarget: "Sostener identidad compartida, uso familiar/estacional y pertenencia multigeneracional. Lectura crítica: La identidad y la tradición anclan el vínculo, pero requieren agilidad operativa para que la experiencia cotidiana no se sienta rígida."
+        },
+        {
+          reference: "Club de Regatas 'Lima' (Perú)",
+          regionOrScope: "Perú · Club Privado Familiar",
+          segment: "Clubes Privados",
+          mechanismAndBenefits: "Asociación familiar con acceso de socios y dependientes a disciplinas deportivas, vida social, servicios cotidianos en el club y beneficios/convenios para asociados.",
+          appAndDigital: "App móvil oficial para asociados y familiares enfocada en reservas de espacios/actividades, avisos institucionales y relación directa con el club.",
+          behaviorTarget: "Facilitar el uso frecuente del club por el núcleo familiar y fortalecer la vida comunitaria. Lectura crítica: Una app útil para reservar y comunicarse sostiene el hábito diario, pero los beneficios deben conectarse con la vida activa de la familia."
+        },
+        {
+          reference: "Esporte Clube Pinheiros (Brasil)",
+          regionOrScope: "Brasil · Club Multideporte",
+          segment: "Clubes Privados / Multideporte",
+          mechanismAndBenefits: "Membresía estructurada por títulos/categorías para socios y familias, con multideporte, programación social y servicios que amplían motivos de visita.",
+          appAndDigital: "Canales digitales institucionales y de servicios para asociados y familias orientados a gestión de cuenta, actividades y comunicación del club.",
+          behaviorTarget: "Concentrar práctica deportiva multideporte y convivencia familiar en un mismo ecosistema. Lectura crítica: La amplitud de disciplinas multiplica razones para ir, aunque los esquemas de ingreso o títulos exigentes pueden limitar el acceso si no hay caminos claros de progresión."
+        },
+        {
+          reference: "David Lloyd Clubs (Europa)",
+          regionOrScope: "Europa · Wellness y Familia",
+          segment: "Wellness de Alto Estándar",
+          mechanismAndBenefits: "Membresías individuales, de pareja y familiares (con planes por edad para hijos), combinando deporte, bienestar, clases infantiles y espacios de trabajo/encuentro.",
+          appAndDigital: "App móvil centrada en reservas de canchas, clases y actividades infantiles, gestión de membresía y experiencia diaria del socio.",
+          behaviorTarget: "Integrar ejercicio, desarrollo/entretenimiento de hijos y rutina semanal en un mismo destino. Lectura crítica: Alta conveniencia familiar y recurrencia semanal; su reto es no depender solo del volumen de clases o beneficios incluidos para retener."
+        },
+        {
+          reference: "Life Time (EE. UU.)",
+          regionOrScope: "EE. UU. · Lifestyle y Bienestar",
+          segment: "Wellness de Alto Estándar",
+          mechanismAndBenefits: "Membresías familiares con dependientes, programas infantiles, beneficios de bienestar y alternativas de pausa o modalidad digital para sostener el vínculo ante cambios de rutina.",
+          appAndDigital: "App integral para reservas, control de membresía, consumo/pagos en el club y autogestión de cambios o pausas de plan.",
+          behaviorTarget: "Maximizar permanencia y uso familiar ofreciendo flexibilidad antes de que ocurra la baja. Lectura crítica: Permitir pausas o transiciones ordenadas protege la relación a largo plazo mejor que forzar cancelaciones definitivas."
+        }
+      ],
+      patternLibrary: [
+        {
+          name: "Membresía centrada en el núcleo familiar y el ciclo de vida",
+          category: "Retención",
+          secondaryCategory: "Comunidad",
+          evidenceLevel: "Alta",
+          cases: ["CUBA (Argentina)", "Club de Regatas 'Lima' (Perú)", "Esporte Clube Pinheiros (Brasil)", "David Lloyd Clubs", "Life Time"],
+          description: "Organizar la propuesta, los beneficios y las experiencias alrededor de la familia y las distintas etapas etarias (niñez, juventud, adultos y seniors), multiplicando el valor y la permanencia frente al socio individual.",
+          whyItWorks: "Cuando los hijos crecen en el club, construyen amistades y las familias participan juntas, la relación trasciende lo funcional y se vuelve parte de la identidad familiar.",
+          risks: "Tratar a 'la familia' como un bloque homogéneo sin responder a las necesidades reales de cada etapa de vida.",
+          designImplications: "Estructurar propuestas y beneficios por núcleo familiar y ciclo de vida, midiendo LTV familiar y participación conjunta."
+        },
+        {
+          name: "App como herramienta de fricción baja para el día a día",
+          category: "Experiencia",
+          secondaryCategory: "Activación",
+          evidenceLevel: "Alta",
+          cases: ["Club de Regatas 'Lima' (Perú)", "David Lloyd Clubs", "Life Time"],
+          description: "Concentrar en la aplicación acciones prácticas y recurrentes —reservas, acceso/credencial, actividades familiares y avisos oportunos— con un flujo simple y rápido.",
+          whyItWorks: "Reducir la fricción en las tareas cotidianas aumenta la frecuencia de interacción y hace que el club sea más fácil de usar en la rutina real.",
+          risks: "Agregar funciones complejas o saturar al socio con notificaciones irrelevantes que entorpezcan la acción principal.",
+          designImplications: "Priorizar reservas ágiles, credencial/acceso simple y señales contextuales de uso en la app de socios."
+        },
+        {
+          name: "Progresión y continuidad del vínculo más allá de una sola transacción",
+          category: "Retención",
+          secondaryCategory: "Comportamiento",
+          evidenceLevel: "Media-Alta",
+          cases: ["Life Time", "CUBA (Argentina)", "Clubes Sociales y Familiares de Tradición"],
+          description: "Reconocer la trayectoria, la antigüedad y la participación comunitaria, acompañando las transiciones de etapa en lugar de depender solo de descuentos puntuales.",
+          whyItWorks: "El vínculo emocional se fortalece cuando el club reconoce quién es el socio y cuánto aporta a la comunidad, no solo cuánto gasta en un momento dado.",
+          risks: "Diseñar niveles o reconocimientos difíciles de entender o inalcanzables para la mayor parte de la base.",
+          designImplications: "Reemplazar recompensas puramente transaccionales por hitos de pertenencia, trayectoria y continuidad familiar."
+        },
+        {
+          name: "Combinación de vida deportiva, social y de conveniencia en un mismo ecosistema",
+          category: "Engagement",
+          secondaryCategory: "Monetización",
+          evidenceLevel: "Alta",
+          cases: ["Club de Regatas 'Lima' (Perú)", "Esporte Clube Pinheiros (Brasil)", "David Lloyd Clubs", "Life Time"],
+          description: "Articular deporte formativo y competitivo, encuentro comunitario y beneficios/servicios complementarios para ampliar los motivos de visita y permanencia.",
+          whyItWorks: "Cuantas más razones relevantes existen para vivir el club en distintos momentos, mayor es la capacidad de competir por el tiempo libre familiar.",
+          risks: "Sumar iniciativas o convenios sin coherencia con la identidad institucional, diluyendo el sentido de pertenencia.",
+          designImplications: "Conectar escuelas/ramas, eventos familiares y beneficios complementarios bajo una misma identidad y lógica de valor."
+        }
+      ],
+      antiPatterns: [
+        {
+          title: "Competir solo contra otros clubes o por 'más fierros'",
+          whatItIs: "Limitar el análisis a otros clubes deportivos o asumir que la solución pasa por sumar más infraestructura física.",
+          whyItFails: "El CDUC ya tiene liderazgo deportivo e infraestructura de referencia; su verdadero competidor es el tiempo libre familiar y la ventaja está en la comunidad."
+        },
+        {
+          title: "Fidelización basada en descuentos transaccionales y acumulación de puntos sin alma",
+          whatItIs: "Centrar la lealtad en rebajas o puntos desconectados del orgullo y la participación en el club.",
+          whyItFails: "Los descuentos transaccionales no generan pertenencia profunda ni lealtad multigeneracional y se debilitan ante cualquier oferta externa."
+        },
+        {
+          title: "Diseñar beneficios solo para el socio hiperactivo o de mayor gasto",
+          whatItIs: "Concentrar el valor en quienes usan el club de forma intensiva o generan mayor gasto inmediato.",
+          whyItFails: "Deja desatendidas a familias jóvenes, padres que acompañan o socios en etapas de menor frecuencia, elevando el riesgo de abandono silencioso."
+        },
+        {
+          title: "Tratar la relación con el club como una cadena vertical y pasiva",
+          whatItIs: "Mantener unidades desconectadas en silos y un socio que solo recibe información o paga cuotas sin participar en red.",
+          whyItFails: "Impide activar el potencial comunitario de familias, ramas, escuelas y ex deportistas ni aprovechar datos para mejorar decisiones."
+        },
+        {
+          title: "Medir solo cantidad de socios o visitas sin mirar retención familiar y comportamiento",
+          whatItIs: "Evaluar el desempeño únicamente por volumen de altas o visitas aisladas sin observar retención anual, permanencia y participación familiar.",
+          whyItFails: "Oculta señales tempranas de desvinculación y no permite gestionar el LTV familiar de largo plazo."
+        }
+      ],
+      transferableLearnings: [
+        {
+          title: "La identidad UC y la formación de los hijos son el ancla estratégica del CDUC",
+          detail: "Más que competir por infraestructura o descuentos, el CDUC destaca cuando articula el orgullo de pertenecer a la comunidad UC con la formación deportiva, los hábitos y la vida familiar de sus hijos."
+        },
+        {
+          title: "La app de socios debe simplificar la vida cotidiana y la coordinación familiar",
+          detail: "Para convertirse en un hábito útil, la experiencia digital debe facilitar reservas, acceso, información relevante y participación en actividades familiares sin agregar complejidad."
+        },
+        {
+          title: "Acompañar las etapas del ciclo de vida protege la retención y el LTV familiar",
+          detail: "Tanto en clubes familiares de la región como en referentes internacionales, sostener el vínculo por años exige propuestas pertinentes para familias jóvenes, hijos en crecimiento, adultos y seniors."
+        },
+        {
+          title: "Los beneficios y alianzas deben fortalecer la pertenencia, no reemplazarla",
+          detail: "Los convenios, servicios y experiencias suman valor práctico y conveniencia, pero la retención duradera nace de la comunidad, los vínculos y la identidad compartida."
+        }
+      ],
+      designInputs: [
+        {
+          number: "01",
+          title: "Adoptar la familia y el ciclo de vida como unidad estratégica de diseño",
+          detail: "Diseñar propuestas, beneficios y experiencias pensando en grupos familiares y etapas (niñez, juventud, vida adulta y senior) para ampliar la permanencia y el LTV familiar.",
+          targetArtifact: "Pattern Library & Design Principles"
+        },
+        {
+          number: "02",
+          title: "Sustituir la lógica transaccional por reconocimiento de pertenencia y trayectoria",
+          detail: "Priorizar hitos ligados a continuidad, participación familiar e identidad UC, apoyándose en beneficios útiles en vez de descuentos aislados.",
+          targetArtifact: "Design Principles"
+        },
+        {
+          number: "03",
+          title: "Definir una experiencia digital simple y centrada en la acción del socio",
+          detail: "Enfocar la app en reservas, acceso/credencial, actividades familiares y comunicación clara que reduzca fricciones en el uso cotidiano.",
+          targetArtifact: "Solution Design Blueprint"
+        },
+        {
+          number: "04",
+          title: "Integrar el ecosistema comunitario en una experiencia coherente",
+          detail: "Conectar ramas, escuelas, vida de club, familias y comunidad UC/ex deportistas bajo un relato y una operación más horizontal y colaborativa.",
+          targetArtifact: "Solution Design Blueprint"
+        },
+        {
+          number: "05",
+          title: "Medir comportamientos, participación familiar y retención desde el diseño",
+          detail: "Definir indicadores de retención, permanencia promedio, actividades por familia, participación en eventos y satisfacción para guiar decisiones basadas en evidencia.",
+          targetArtifact: "Pattern Library & Solution Design Blueprint"
+        }
+      ]
+    };
+
+    /**
+     * Sample Dataset 2: Pudahuel Airport Loyalty Benchmark
      */
     const SAMPLE_AIRPORT_BENCHMARK = {
       deliverableType: "benchmark-report",
@@ -601,165 +848,91 @@
         {
           number: "05",
           title: "Validar primero con un alcance acotado antes de escalar",
-          detail: "Probar mecánicas, mensajes y puntos de contacto clave con evidencia y ajustes rápidos antes de comprometer desarrollos complejos o acuerdos amplios.",
+          detail: "Probar mecánicas, mensajes y puntos de contacto clave con data real y ajustes rápidos antes de construir desarrollos complejos o cerrar acuerdos amplios.",
           targetArtifact: "Pilot Plan"
         }
       ]
     };
 
     /**
-     * Sample Dataset 2: Subscription Retention Benchmark Report
-     * Demonstrates swapping JSON updates the entire visual layout without touching HTML/CSS.
+     * Sample Dataset 3: Blank Deliverable Template
      */
-    const SAMPLE_SUBSCRIPTIONS_BENCHMARK = {
+    const SAMPLE_BLANK_TEMPLATE = {
       deliverableType: "benchmark-report",
       metadata: {
-        title: "Benchmark Report: Retención Temprana en Suscripciones",
-        subtitle: "Mecanismos de activación de hábito, flexibilidad y valor percibido en modelos de suscripción digital y de membresía",
-        stage: "Etapa 4 · Diseño de Soluciones",
-        date: "Noviembre 2026",
-        clientContext: "Suscripciones y Membresías Recurrentes",
-        author: "Outside Co. · Non-linear thinkers"
+        title: "",
+        subtitle: "",
+        frameworkStage: "Etapa 4 · Diseño de Soluciones",
+        deliverable: "Benchmark Report v1.0",
+        client: "",
+        date: "",
+        owner: "OUTSIDE CO. · Non-linear thinkers"
       },
-      benchmarkQuestion: {
-        question: "¿Qué mecanismos reducen la deserción en los primeros 90 días de una suscripción —y cómo podemos reinterpretarlos para convertir el uso inicial en hábito sostenido sin depender de descuentos agresivos?",
-        guidingPrincipleLabel: "Principio Rector Outside",
-        guidingPrinciple: "La retención comienza antes de la primera renovación: diseñar para modificar comportamientos observables que sostienen el valor."
-      },
+      benchmarkQuestion: "",
+      guidingPrinciple: "El benchmark existe para aprender y reinterpretar, nunca para copiar.",
       benchmarkUniverse: [
         {
-          clusterTitle: "Suscripciones Digitales y de Contenido",
-          clusterTag: "Recurrencia Digital",
+          clusterTitle: "",
+          clusterTag: "",
           accent: "lime",
-          summary: "Modelos enfocados en onboarding guiado, personalización temprana y señales de hábito.",
+          summary: "",
           items: [
             {
-              name: "Spotify / Plataformas de Audio y Contenido",
-              role: "Referente de descubrimiento guiado y hábitos cotidianos en movilidad y hogar.",
-              focus: "Curaduría temprana, listas vinculadas a momentos del día y resúmenes periódicos de uso."
-            },
-            {
-              name: "Duolingo / Aprendizaje Recurrente",
-              role: "Referente en micro-hábitos diarios y visibilidad del progreso.",
-              focus: "Rachas, metas cortas y retroalimentación inmediata sobre avance."
-            }
-          ]
-        },
-        {
-          clusterTitle: "Membresías Híbridas y Bienestar",
-          clusterTag: "Valor Físico + Digital",
-          accent: "lavender",
-          summary: "Membresías que combinan acceso físico, comunidad o servicios con recurrencia mensual.",
-          items: [
-            {
-              name: "Modelos Wellness & Fitness por Créditos/Planes",
-              role: "Referente de acompañamiento y frecuencia semanal.",
-              focus: "Acompañamiento inicial, reserva simple y beneficios complementarios de bienestar."
-            }
-          ]
-        },
-        {
-          clusterTitle: "Ecosistemas de Beneficios y Comercio",
-          clusterTag: "Valor Tangibles / Ahorro",
-          accent: "ink",
-          summary: "Suscripciones que justifican su cuota mediante convenios, entregas o ventajas tangibles.",
-          items: [
-            {
-              name: "Membresías de Comercio y Entrega Recurrente",
-              role: "Referente de recuperación rápida de la cuota.",
-              focus: "Beneficios visibles en las primeras compras y reglas transparentes de ahorro."
+              name: "",
+              role: "",
+              focus: ""
             }
           ]
         }
       ],
       caseProfiles: [
         {
-          reference: "Duolingo",
-          regionOrScope: "Global · EdTech Suscripción",
-          segment: "Digital",
-          mechanismAndBenefits: "Micro-sesiones diarias, metas ajustables, hitos visibles y beneficios de plan orientados a continuidad sin interrupciones.",
-          appAndDigital: "App móvil centrada en fricción mínima de inicio, recordatorios contextuales y progreso visual claro.",
-          behaviorTarget: "Construir frecuencia diaria o semanal en las primeras semanas de suscripción.",
-          criticalReading: "La gamificación funciona cuando refuerza un hábito real; forzar mecánicas sin valor percibido cansa al usuario."
-        },
-        {
-          reference: "Membresías de Comercio Recurrente",
-          regionOrScope: "Global / LATAM · Retail",
-          segment: "Comercio",
-          mechanismAndBenefits: "Ventajas recurrentes en categorías de compra frecuente, accesos preferentes y claridad sobre el valor obtenido mes a mes.",
-          appAndDigital: "Integración directa en checkout, cuenta de socio y resumen visible de beneficios aprovechados.",
-          behaviorTarget: "Acelerar la primera activación y aumentar la frecuencia de compra dentro del ecosistema.",
-          criticalReading: "Si el suscriptor no ve valor claro en el primer mes, el riesgo de baja en la primera renovación sube drásticamente."
+          reference: "",
+          regionOrScope: "",
+          segment: "",
+          mechanismAndBenefits: "",
+          appAndDigital: "",
+          behaviorTarget: ""
         }
       ],
       patternLibrary: [
         {
-          name: "Activación de valor en los primeros 14 días",
-          category: "Activación",
-          secondaryCategory: "Retención",
-          evidenceLevel: "Alta",
-          cases: ["Duolingo", "Membresías de Comercio Recurrente"],
-          description: "Guiar al nuevo suscriptor hacia una primera experiencia útil y medible antes de que transcurran dos semanas desde el alta.",
-          whyItWorks: "Quien experimenta valor temprano tiene mayor probabilidad de repetir y renovar.",
-          risks: "Sobrecargar el onboarding con demasiados pasos o información."
-        },
-        {
-          name: "Visibilidad explícita del valor y progreso",
-          category: "Engagement",
-          secondaryCategory: "Comportamiento",
-          evidenceLevel: "Media-Alta",
-          cases: ["Duolingo", "Spotify"],
-          description: "Mostrar de forma simple qué ha logrado, usado o ahorrado el miembro durante su suscripción.",
-          whyItWorks: "Hace tangible el retorno de la membresía y reduce la duda al momento de renovar.",
-          risks: "Mostrar métricas vanidosas que no reflejan utilidad real para el usuario."
+          name: "",
+          category: "Retención",
+          secondaryCategory: "",
+          evidenceLevel: "Media",
+          cases: [],
+          description: "",
+          whyItWorks: "",
+          risks: "",
+          designImplications: ""
         }
       ],
-      antiPatternLibrary: [
+      antiPatterns: [
         {
-          title: "Prometer mucho y activar tarde",
-          whatItIs: "Dejar los beneficios principales o el acompañamiento para etapas avanzadas o requerir gestiones complejas para usarlos.",
-          whyItFails: "Muchos usuarios abandonan antes de descubrir el valor central de la suscripción."
-        },
-        {
-          title: "Tratar la renovación como un evento aislado de marketing",
-          whatItIs: "Reaccionar recién cuando vence el ciclo en lugar de observar señales tempranas de desenganche.",
-          whyItFails: "Cuando el hábito ya se perdió, el descuento de último minuto rara vez sostiene la relación."
+          title: "",
+          whatItIs: "",
+          whyItFails: ""
         }
       ],
       transferableLearnings: [
         {
-          title: "El primer mes define gran parte de la permanencia",
-          detail: "Diseñar la entrada y las primeras semanas con foco en claridad y uso real es más efectivo que depender solo de campañas de retención al cierre."
-        },
-        {
-          title: "Observar comportamientos tempranos anticipa la deserción",
-          detail: "La baja o caída de frecuencia en interacciones clave es una señal temprana mucho más accionable que esperar la cancelación."
+          title: "",
+          detail: ""
         }
       ],
       designInputs: [
         {
           number: "01",
-          title: "Definir la señal temprana de activación",
-          detail: "Establecer qué acción concreta en las primeras semanas indica que el suscriptor encontró valor real.",
-          targetArtifact: "Measurement Model"
-        },
-        {
-          number: "02",
-          title: "Simplificar el camino al primer uso",
-          detail: "Eliminar fricciones en registro, acceso y primera redención o interacción.",
-          targetArtifact: "Experience Blueprint"
-        },
-        {
-          number: "03",
-          title: "Vincular beneficios a recurrencia, no a gasto aislado",
-          detail: "Premiar continuidad y uso relevante antes que promociones desconectadas del hábito.",
-          targetArtifact: "Design Principles"
+          title: "",
+          detail: "",
+          targetArtifact: ""
         }
       ]
     };
 
-    // Active state
-    let currentData = JSON.parse(JSON.stringify(SAMPLE_AIRPORT_BENCHMARK));
+    // Active state (defaults to CDUC Benchmark Report)
+    let currentData = JSON.parse(JSON.stringify(SAMPLE_CDUC_BENCHMARK));
     let activePatternCategory = "Todos";
     let caseViewMode = "table"; // 'table' | 'cards'
     let expandedCaseSet = new Set();
@@ -857,21 +1030,31 @@
     // Render metadata header & footer
     function renderChromeMeta(data) {
       const meta = data.metadata || {};
+      const stageLabel = meta.frameworkStage || meta.stage || "Etapa 4 · Diseño de Soluciones";
+      const deliverableLabel = meta.deliverable || meta.client || "";
+
       headerMetaPills.innerHTML = `
         <span class="px-2.5 py-1 rounded-lg bg-outside-alabaster border border-outside-border text-outside-ink font-medium">
-          ${escapeHtml(meta.stage || "Etapa 4 · Diseño de Soluciones")}
+          ${escapeHtml(stageLabel)}
         </span>
+        ${
+          deliverableLabel
+            ? `<span class="px-2.5 py-1 rounded-lg bg-outside-lavender/35 border border-outside-lavender text-outside-ink font-medium">
+                ${escapeHtml(deliverableLabel)}
+              </span>`
+            : ""
+        }
         <span class="px-2.5 py-1 rounded-lg bg-outside-stone border border-outside-border text-outside-muted">
           ${escapeHtml(meta.date || "")}
         </span>
       `;
 
       printMetaRight.innerHTML = `
-        <div class="font-semibold text-outside-ink">${escapeHtml(meta.stage || "")}</div>
-        <div>${escapeHtml(meta.date || "")}</div>
+        <div class="font-semibold text-outside-ink">${escapeHtml(stageLabel)}</div>
+        <div>${escapeHtml(deliverableLabel)} ${meta.date ? `· ${escapeHtml(meta.date)}` : ""}</div>
       `;
 
-      footerDeliverableLine.textContent = `${meta.title || "Benchmark Report"} · ${meta.stage || ""}`;
+      footerDeliverableLine.textContent = `${meta.title || "Benchmark Report"} · ${stageLabel}`;
     }
 
     // Main renderer for the entire deliverable
@@ -880,11 +1063,24 @@
       renderJumpNav(data);
 
       const meta = data.metadata || {};
-      const q = data.benchmarkQuestion || {};
+      const stageLabel = meta.frameworkStage || meta.stage || "Etapa 4 · Diseño de Soluciones";
+      const ownerLabel = meta.owner || meta.author || "OUTSIDE CO. · Non-linear thinkers";
+      const contextLabel = meta.client || meta.clientContext || "";
+      const questionText =
+        typeof data.benchmarkQuestion === "string"
+          ? data.benchmarkQuestion
+          : data.benchmarkQuestion?.question || "";
+      const principleText =
+        data.guidingPrinciple || data.benchmarkQuestion?.guidingPrinciple || "";
+      const principleLabel =
+        data.benchmarkQuestion?.guidingPrincipleLabel || "Principio Rector Outside";
+
       const universe = Array.isArray(data.benchmarkUniverse) ? data.benchmarkUniverse : [];
       const cases = Array.isArray(data.caseProfiles) ? data.caseProfiles : [];
       const patterns = Array.isArray(data.patternLibrary) ? data.patternLibrary : [];
-      const antiPatterns = Array.isArray(data.antiPatternLibrary) ? data.antiPatternLibrary : [];
+      const antiPatterns = Array.isArray(data.antiPatterns || data.antiPatternLibrary)
+        ? data.antiPatterns || data.antiPatternLibrary
+        : [];
       const learnings = Array.isArray(data.transferableLearnings) ? data.transferableLearnings : [];
       const inputs = Array.isArray(data.designInputs) ? data.designInputs : [];
 
@@ -915,8 +1111,13 @@
               ${escapeHtml((data.deliverableType || "benchmark-report").toUpperCase())}
             </span>
             <span class="badge-print px-3 py-1 rounded-full text-xs font-medium bg-white/10 text-outside-lavender border border-white/15">
-              ${escapeHtml(meta.stage || "Etapa 4 · Diseño de Soluciones")}
+              ${escapeHtml(stageLabel)}
             </span>
+            ${
+              meta.deliverable
+                ? `<span class="px-3 py-1 rounded-full text-xs font-medium bg-outside-lavender/20 text-outside-lavender border border-outside-lavender/30">${escapeHtml(meta.deliverable)}</span>`
+                : ""
+            }
             ${
               meta.date
                 ? `<span class="px-3 py-1 rounded-full text-xs font-medium bg-white/5 text-white/75 border border-white/10">${escapeHtml(meta.date)}</span>`
@@ -938,13 +1139,13 @@
           <div class="mt-7 pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-white/70">
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
               ${
-                meta.clientContext
-                  ? `<div><span class="text-outside-lavender font-semibold">Contexto:</span> ${escapeHtml(meta.clientContext)}</div>`
+                contextLabel
+                  ? `<div><span class="text-outside-lavender font-semibold">Mandante / Contexto:</span> ${escapeHtml(contextLabel)}</div>`
                   : ""
               }
               ${
-                meta.author
-                  ? `<div><span class="text-outside-lavender font-semibold">Firma:</span> ${escapeHtml(meta.author)}</div>`
+                ownerLabel
+                  ? `<div><span class="text-outside-lavender font-semibold">Firma:</span> ${escapeHtml(ownerLabel)}</div>`
                   : ""
               }
             </div>
@@ -968,23 +1169,23 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-            <div class="lg:col-span-8 rounded-2xl bg-white border border-outside-border p-6 sm:p-7 shadow-editorial flex flex-col justify-center">
-              <p class="text-base sm:text-lg lg:text-xl font-medium text-outside-ink leading-relaxed">
-                “${escapeHtml(q.question || "")}”
+            <div class="lg:col-span-7 rounded-2xl bg-white border border-outside-border p-6 sm:p-7 shadow-editorial flex flex-col justify-center">
+              <p class="text-base sm:text-lg font-medium text-outside-ink leading-relaxed">
+                “${escapeHtml(questionText)}”
               </p>
             </div>
 
-            <div class="lg:col-span-4 rounded-2xl bg-outside-lavender/35 border border-outside-lavender p-6 sm:p-7 flex flex-col justify-between">
+            <div class="lg:col-span-5 rounded-2xl bg-outside-lavender/35 border border-outside-lavender p-6 sm:p-7 flex flex-col justify-between">
               <div>
                 <span class="badge-print inline-block px-2.5 py-1 rounded-lg bg-outside-ink text-outside-lime text-[11px] font-bold uppercase tracking-wider">
-                  ${escapeHtml(q.guidingPrincipleLabel || "Principio Rector Outside")}
+                  ${escapeHtml(principleLabel)}
                 </span>
                 <p class="mt-3.5 text-sm sm:text-[15px] font-semibold text-outside-ink leading-relaxed">
-                  ${escapeHtml(q.guidingPrinciple || "")}
+                  ${escapeHtml(principleText)}
                 </p>
               </div>
               <div class="mt-4 pt-3 border-t border-outside-ink/10 text-[11px] font-medium text-outside-muted">
-                Observar → Adaptar → Sintetizar
+                Observar → Adaptar → Combinar → Validar → Sintetizar
               </div>
             </div>
           </div>
@@ -996,11 +1197,11 @@
             <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">02 · Universo Analizado</span>
             <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Benchmark Universe</h2>
             <p class="text-sm text-outside-muted mt-1 max-w-3xl">
-              Selección intencional de referentes comparables y dinámicas de mercado para contrastar mecánicas, contexto y pertinencia.
+              Referentes comparables agrupados por territorio y categoría, enfocados en membresía, beneficios, app de socios y generación de valor.
             </p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             ${universe
               .map((cluster) => {
                 const tagStyle =
@@ -1027,7 +1228,7 @@
                           : ""
                       }
 
-                      <div class="mt-4 pt-4 border-t border-outside-border/80 space-y-3.5">
+                      <div class="mt-4 pt-4 border-t border-outside-border/80 space-y-3">
                         ${(cluster.items || [])
                           .map(
                             (item) => `
@@ -1057,7 +1258,7 @@
               <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">03 · Análisis Comparativo</span>
               <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Case Profiles</h2>
               <p class="text-sm text-outside-muted mt-1">
-                Mecanismos, beneficios, experiencia en app y lectura crítica de cada referente.
+                Mecanismos de membresía y beneficios, experiencia en app de socios, comportamiento objetivo y lectura crítica.
               </p>
             </div>
 
@@ -1088,60 +1289,82 @@
             </div>
           </div>
 
-          <!-- Comparison Table (shown on desktop or when table mode is active, plus mobile cards for readability) -->
+          <!-- Comparison Table -->
           <div id="cases-table-container" class="${caseViewMode === "table" ? "hidden md:block" : "hidden"} rounded-2xl bg-white border border-outside-border shadow-editorial overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
                   <tr class="bg-outside-stone border-b border-outside-border text-xs font-display font-bold uppercase tracking-wider text-outside-ink">
-                    <th class="py-3.5 px-4 w-[17%]">Referente</th>
-                    <th class="py-3.5 px-4 w-[27%]">Mecanismo y Beneficios</th>
-                    <th class="py-3.5 px-4 w-[25%]">App y Experiencia Digital</th>
-                    <th class="py-3.5 px-4 w-[31%]">Comportamiento y Lectura Crítica</th>
+                    <th class="py-3.5 px-4 w-[18%]">Referente</th>
+                    <th class="py-3.5 px-4 w-[27%]">Mecanismo de Membresía y Beneficios</th>
+                    <th class="py-3.5 px-4 w-[24%]">App y Experiencia Digital de Socios</th>
+                    <th class="py-3.5 px-4 w-[31%]">Comportamiento que Busca Mover y Lectura Crítica</th>
                   </tr>
                 </thead>
                 <tbody class="divide-y divide-outside-border text-xs sm:text-sm align-top">
                   ${cases
-                    .map(
-                      (c) => `
-                      <tr class="hover:bg-outside-alabaster/45 transition">
-                        <td class="py-4 px-4">
-                          <div class="font-display font-bold text-outside-ink text-sm">${escapeHtml(c.reference || "")}</div>
-                          <div class="text-[11px] text-outside-muted mt-0.5">${escapeHtml(c.regionOrScope || "")}</div>
-                          ${
-                            c.segment
-                              ? `<span class="badge-print inline-block mt-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-outside-alabaster text-outside-ink border border-outside-border">${escapeHtml(c.segment)}</span>`
-                              : ""
-                          }
-                        </td>
-                        <td class="py-4 px-4 text-outside-ink/90 leading-relaxed">
-                          ${escapeHtml(c.mechanismAndBenefits || "")}
-                        </td>
-                        <td class="py-4 px-4 text-outside-ink/90 leading-relaxed">
-                          ${escapeHtml(c.appAndDigital || "")}
-                        </td>
-                        <td class="py-4 px-4 space-y-2 leading-relaxed">
-                          <div class="rounded-lg bg-outside-stone/80 p-2.5 border border-outside-border/60">
-                            <span class="text-[11px] font-bold uppercase tracking-wide text-outside-muted block">Comportamiento objetivo</span>
-                            <span class="text-xs text-outside-ink">${escapeHtml(c.behaviorTarget || "")}</span>
-                          </div>
-                          <p class="text-xs text-outside-ink/85">
-                            <strong class="text-outside-ink">Lectura Outside:</strong> ${escapeHtml(c.criticalReading || "")}
-                          </p>
-                        </td>
-                      </tr>`
-                    )
+                    .map((c) => {
+                      const rawBehavior = c.behaviorTarget || "";
+                      const splitMarker = "Lectura crítica:";
+                      let behaviorPart = rawBehavior;
+                      let critiquePart = c.criticalReading || "";
+                      if (!critiquePart && rawBehavior.includes(splitMarker)) {
+                        const parts = rawBehavior.split(splitMarker);
+                        behaviorPart = parts[0].trim();
+                        critiquePart = parts.slice(1).join(splitMarker).trim();
+                      }
+
+                      return `
+                        <tr class="hover:bg-outside-alabaster/45 transition">
+                          <td class="py-4 px-4">
+                            <div class="font-display font-bold text-outside-ink text-sm">${escapeHtml(c.reference || "")}</div>
+                            <div class="text-[11px] text-outside-muted mt-0.5">${escapeHtml(c.regionOrScope || "")}</div>
+                            ${
+                              c.segment
+                                ? `<span class="badge-print inline-block mt-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-outside-alabaster text-outside-ink border border-outside-border">${escapeHtml(c.segment)}</span>`
+                                : ""
+                            }
+                          </td>
+                          <td class="py-4 px-4 text-outside-ink/90 leading-relaxed">
+                            ${escapeHtml(c.mechanismAndBenefits || "")}
+                          </td>
+                          <td class="py-4 px-4 text-outside-ink/90 leading-relaxed">
+                            ${escapeHtml(c.appAndDigital || "")}
+                          </td>
+                          <td class="py-4 px-4 space-y-2 leading-relaxed">
+                            <div class="rounded-lg bg-outside-stone/80 p-2.5 border border-outside-border/60">
+                              <span class="text-[11px] font-bold uppercase tracking-wide text-outside-muted block">Comportamiento objetivo</span>
+                              <span class="text-xs text-outside-ink">${escapeHtml(behaviorPart)}</span>
+                            </div>
+                            ${
+                              critiquePart
+                                ? `<p class="text-xs text-outside-ink/85"><strong class="text-outside-ink">Lectura crítica:</strong> ${escapeHtml(critiquePart)}</p>`
+                                : ""
+                            }
+                          </td>
+                        </tr>`;
+                    })
                     .join("")}
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!-- Executive Expandable Cards (always visible on small screens, or on any screen when Cards mode is chosen) -->
+          <!-- Executive Expandable Cards -->
           <div id="cases-cards-container" class="${caseViewMode === "cards" ? "grid grid-cols-1 md:grid-cols-2 gap-4" : "grid grid-cols-1 gap-4 md:hidden"}">
             ${cases
               .map((c, idx) => {
                 const isExpanded = caseViewMode === "cards" || expandedCaseSet.has(idx);
+                const rawBehavior = c.behaviorTarget || "";
+                const splitMarker = "Lectura crítica:";
+                let behaviorPart = rawBehavior;
+                let critiquePart = c.criticalReading || "";
+                if (!critiquePart && rawBehavior.includes(splitMarker)) {
+                  const parts = rawBehavior.split(splitMarker);
+                  behaviorPart = parts[0].trim();
+                  critiquePart = parts.slice(1).join(splitMarker).trim();
+                }
+
                 return `
                   <article class="print-break-inside-avoid rounded-2xl bg-white border border-outside-border p-5 shadow-editorial flex flex-col justify-between">
                     <div>
@@ -1163,23 +1386,27 @@
                       </div>
 
                       <div class="mt-3.5 rounded-xl bg-outside-stone/80 p-3 border border-outside-border/60">
-                        <div class="text-[11px] font-bold uppercase tracking-wide text-outside-muted">Comportamiento objetivo</div>
-                        <p class="text-xs sm:text-sm text-outside-ink mt-0.5 leading-relaxed">${escapeHtml(c.behaviorTarget || "")}</p>
+                        <div class="text-[11px] font-bold uppercase tracking-wide text-outside-muted">Comportamiento que busca mover</div>
+                        <p class="text-xs sm:text-sm text-outside-ink mt-0.5 leading-relaxed">${escapeHtml(behaviorPart)}</p>
                       </div>
 
                       <div class="${isExpanded ? "mt-3.5 space-y-3" : "hidden"} text-xs sm:text-sm">
                         <div>
-                          <div class="font-semibold text-outside-ink">Mecanismo y Beneficios</div>
+                          <div class="font-semibold text-outside-ink">Mecanismo de Membresía y Beneficios</div>
                           <p class="text-outside-ink/85 mt-0.5 leading-relaxed">${escapeHtml(c.mechanismAndBenefits || "")}</p>
                         </div>
                         <div>
-                          <div class="font-semibold text-outside-ink">App y Experiencia Digital</div>
+                          <div class="font-semibold text-outside-ink">App y Experiencia Digital de Socios</div>
                           <p class="text-outside-ink/85 mt-0.5 leading-relaxed">${escapeHtml(c.appAndDigital || "")}</p>
                         </div>
-                        <div class="pt-2 border-t border-outside-border/70">
-                          <div class="font-semibold text-outside-ink">Lectura Crítica Outside</div>
-                          <p class="text-outside-ink/85 mt-0.5 leading-relaxed">${escapeHtml(c.criticalReading || "")}</p>
-                        </div>
+                        ${
+                          critiquePart
+                            ? `<div class="pt-2 border-t border-outside-border/70">
+                                <div class="font-semibold text-outside-ink">Lectura Crítica</div>
+                                <p class="text-outside-ink/85 mt-0.5 leading-relaxed">${escapeHtml(critiquePart)}</p>
+                              </div>`
+                            : ""
+                        }
                       </div>
                     </div>
                   </article>`;
@@ -1195,7 +1422,7 @@
               <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">04 · Mecanismos Recurrentes</span>
               <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">Pattern Library</h2>
               <p class="text-sm text-outside-muted mt-1">
-                Patrones observados con evidencia, por qué funcionan y riesgos a vigilar. Filtra por categoría.
+                Patrones con evidencia, por qué funcionan, riesgos y sus implicancias de diseño. Filtra por categoría.
               </p>
             </div>
 
@@ -1259,6 +1486,14 @@
                         <span class="font-bold text-outside-ink">Riesgos:</span>
                         <span class="text-outside-ink/85"> ${escapeHtml(p.risks || "")}</span>
                       </div>
+                      ${
+                        p.designImplications
+                          ? `<div class="rounded-xl bg-outside-lavender/25 p-3 border border-outside-lavender/70">
+                              <span class="font-bold text-outside-ink">Implicancias de diseño:</span>
+                              <span class="text-outside-ink/90"> ${escapeHtml(p.designImplications)}</span>
+                            </div>`
+                          : ""
+                      }
                     </div>
                   </div>
 
@@ -1474,12 +1709,12 @@
     applyJsonBtn.addEventListener("click", applyJsonFromEditor);
 
     resetJsonBtn.addEventListener("click", () => {
-      currentData = JSON.parse(JSON.stringify(SAMPLE_AIRPORT_BENCHMARK));
+      currentData = JSON.parse(JSON.stringify(SAMPLE_CDUC_BENCHMARK));
       jsonTextarea.value = JSON.stringify(currentData, null, 2);
       jsonErrorBox.classList.add("hidden");
       activePatternCategory = "Todos";
       renderDeliverable(currentData);
-      showToast("Restablecido al Benchmark Report de Aeropuertos.");
+      showToast("Restablecido al Benchmark Report del CDUC.");
     });
 
     formatJsonBtn.addEventListener("click", () => {
@@ -1530,14 +1765,18 @@
     document.querySelectorAll(".sample-switch-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const sampleKey = btn.getAttribute("data-sample");
-        if (sampleKey === "subscriptions") {
-          currentData = JSON.parse(JSON.stringify(SAMPLE_SUBSCRIPTIONS_BENCHMARK));
-          showToast("Cargado sample: Suscripciones Benchmark.");
-        } else {
+        if (sampleKey === "airport") {
           currentData = JSON.parse(JSON.stringify(SAMPLE_AIRPORT_BENCHMARK));
-          showToast("Cargado sample: Aeropuertos Benchmark.");
+          showToast("Cargado dataset: Pudahuel Aeropuerto Benchmark.");
+        } else if (sampleKey === "blank") {
+          currentData = JSON.parse(JSON.stringify(SAMPLE_BLANK_TEMPLATE));
+          showToast("Cargada plantilla en blanco para nuevo JSON.");
+        } else {
+          currentData = JSON.parse(JSON.stringify(SAMPLE_CDUC_BENCHMARK));
+          showToast("Cargado dataset: CDUC Benchmark Report.");
         }
         activePatternCategory = "Todos";
+        expandedCaseSet.clear();
         jsonErrorBox.classList.add("hidden");
         jsonTextarea.value = JSON.stringify(currentData, null, 2);
         renderDeliverable(currentData);
