@@ -123,7 +123,8 @@
         print-color-adjust: exact;
       }
 
-      .badge-print {
+      .badge-print,
+      .pos-node-print {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
       }
@@ -599,7 +600,70 @@
           detail: "Definir indicadores de retención, permanencia promedio, actividades por familia, participación en eventos y satisfacción para guiar decisiones basadas en evidencia.",
           targetArtifact: "Pattern Library & Solution Design Blueprint"
         }
-      ]
+      ],
+      positioningMap: {
+        title: "Mapa de Posicionamiento: Comunidad Familiar vs. Identidad y Experiencia Integral",
+        subtitle: "Posicionamiento relativo de referentes de colonia, clubes privados y bienestar frente al CDUC (clamped en escala -100 a +100).",
+        xAxis: {
+          left: "Enfoque Transaccional / Individual",
+          right: "Comunidad Familiar / Ciclo de Vida"
+        },
+        yAxis: {
+          top: "Identidad, Pertenencia y Experiencia Integral",
+          bottom: "Foco Operacional / Funcional"
+        },
+        nodes: [
+          {
+            id: "cduc",
+            name: "CDUC",
+            x: 68,
+            y: 74,
+            isClient: true,
+            statusNote: "Cliente (isClient: true): Liderazgo deportivo e identidad UC consolidados; programa de beneficios/fidelización evolutivo en evaluación para profundizar pertenencia y LTV familiar."
+          },
+          {
+            id: "cuba",
+            name: "CUBA",
+            x: 78,
+            y: 52,
+            isClient: false,
+            statusNote: "Fuerte arraigo comunitario y familiar multigeneracional con programas de temporada."
+          },
+          {
+            id: "regatas-lima",
+            name: "Regatas Lima",
+            x: 62,
+            y: 26,
+            isClient: false,
+            statusNote: "Fuerte membresía familiar y vida social con servicios y app móvil de reservas."
+          },
+          {
+            id: "pinheiros",
+            name: "Pinheiros",
+            x: 42,
+            y: -14,
+            isClient: false,
+            statusNote: "Gran escala multideporte urbana con enfoque de membresía y convivencia."
+          },
+          {
+            id: "david-lloyd",
+            name: "David Lloyd",
+            x: 54,
+            y: 12,
+            isClient: false,
+            statusNote: "Conveniencia familiar y programación infantil con rutina deportiva estructurada."
+          },
+          {
+            id: "life-time",
+            name: "Life Time",
+            x: 24,
+            y: -44,
+            isClient: false,
+            statusNote: "Modelo de bienestar y estilo de vida con membresías familiares y gestión en app."
+          }
+        ],
+        footerNote: "Nota al pie del gráfico: CDUC compite activamente en comunidad familiar e identidad institucional (nodo destacado en lima #E4F497). Sin embargo, un programa estructurado de beneficios/fidelización y ciertas capacidades digitales de personalización aún no están desplegados como club unificado y se encuentran en evaluación dentro del roadmap estratégico."
+      }
     };
 
     /**
@@ -851,7 +915,70 @@
           detail: "Probar mecánicas, mensajes y puntos de contacto clave con data real y ajustes rápidos antes de construir desarrollos complejos o cerrar acuerdos amplios.",
           targetArtifact: "Pilot Plan"
         }
-      ]
+      ],
+      positioningMap: {
+        title: "Mapa de Posicionamiento: Contexto en Terminal vs. Valor de Recompensa",
+        subtitle: "Comparación de referentes aeroportuarios, socios de Pudahuel y dinámica regional LATAM (escala -100 a +100).",
+        xAxis: {
+          left: "Foco Genérico / Fuera del Terminal",
+          right: "Anclaje Contextual en Terminal y Trayecto"
+        },
+        yAxis: {
+          top: "Valor Tangibles y Utilidad Continua",
+          bottom: "Mecánica Transaccional / Aislada"
+        },
+        nodes: [
+          {
+            id: "pudahuel-club",
+            name: "Club Pudahuel (Eval.)",
+            x: 46,
+            y: 52,
+            isClient: true,
+            statusNote: "Cliente / Iniciativa en evaluación (isClient: true): El aeropuerto aún no opera un Club de Beneficios comercial propio; el modelo de club, beneficios y app se encuentran en evaluación estratégica."
+          },
+          {
+            id: "extime",
+            name: "Extime Rewards",
+            x: 78,
+            y: 66,
+            isClient: false,
+            statusNote: "Integra compras en terminal/e-commerce, parking y beneficios en app oficial."
+          },
+          {
+            id: "changi",
+            name: "Changi Rewards",
+            x: 84,
+            y: 74,
+            isClient: false,
+            statusNote: "Alta madurez comercial con niveles, e-vouchers, app y conversión a millas."
+          },
+          {
+            id: "heathrow",
+            name: "Heathrow Rewards",
+            x: 68,
+            y: 44,
+            isClient: false,
+            statusNote: "Conecta compras, estacionamiento y acceso con canjes y millas."
+          },
+          {
+            id: "vinci",
+            name: "VINCI Airports",
+            x: 56,
+            y: -36,
+            isClient: false,
+            statusNote: "No compite con un club de lealtad comercial unificado para pasajeros; foco en flujo y operación."
+          },
+          {
+            id: "latam-pass",
+            name: "LATAM Pass / LATAM",
+            x: -54,
+            y: 28,
+            isClient: false,
+            statusNote: "Fuerte en vuelo/alianzas y dinámica mobile-first regional, fuera del comercio físico del terminal."
+          }
+        ],
+        footerNote: "Nota al pie del gráfico: El Club de Beneficios del Aeropuerto de Santiago (destacado en lima #E4F497) aún no está lanzado y se encuentra en etapa de evaluación/diseño; VINCI Airports no opera un club de lealtad comercial único de pasajero, lo que explica su ubicación funcional."
+      }
     };
 
     /**
@@ -928,7 +1055,30 @@
           detail: "",
           targetArtifact: ""
         }
-      ]
+      ],
+      positioningMap: {
+        title: "Mapa de Posicionamiento Competitivo",
+        subtitle: "",
+        xAxis: {
+          left: "",
+          right: ""
+        },
+        yAxis: {
+          top: "",
+          bottom: ""
+        },
+        nodes: [
+          {
+            id: "client-node",
+            name: "",
+            x: 0,
+            y: 0,
+            isClient: true,
+            statusNote: ""
+          }
+        ],
+        footerNote: ""
+      }
     };
 
     // Active state (defaults to CDUC Benchmark Report)
@@ -1004,6 +1154,7 @@
         { id: "sec-question", label: "01 · Pregunta" },
         { id: "sec-universe", label: "02 · Universo" },
         { id: "sec-cases", label: "03 · Perfiles de Caso" },
+        { id: "sec-positioning", label: "03B · Posicionamiento" },
         { id: "sec-patterns", label: "04 · Pattern Library" },
         { id: "sec-antipatterns", label: "05 · Anti-Patrones" },
         { id: "sec-learnings", label: "06 · Aprendizajes" },
@@ -1055,6 +1206,191 @@
       `;
 
       footerDeliverableLine.textContent = `${meta.title || "Benchmark Report"} · ${stageLabel}`;
+    }
+
+    // Clamp coordinate to [-100, 100]
+    function clampCoord(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return 0;
+      return Math.max(-100, Math.min(100, num));
+    }
+
+    // Render dedicated 4-quadrant Competitor Positioning Map after Case Profiles
+    function renderPositioningMapSection(data) {
+      const pm = data.positioningMap;
+      if (!pm || typeof pm !== "object") return "";
+
+      const xLeft = pm.xAxis?.left || "Eje X Izquierda";
+      const xRight = pm.xAxis?.right || "Eje X Derecha";
+      const yTop = pm.yAxis?.top || "Eje Y Superior";
+      const yBottom = pm.yAxis?.bottom || "Eje Y Inferior";
+
+      const rawNodes = Array.isArray(pm.nodes) ? pm.nodes : [];
+      const competitorPillPalette = [
+        "bg-outside-alabaster/95 text-outside-ink border-outside-ink/25",
+        "bg-outside-stone/95 text-outside-ink border-outside-border",
+        "bg-outside-lavender/35 text-outside-ink border-outside-lavender"
+      ];
+
+      let compIndex = 0;
+      const nodesHtml = rawNodes
+        .map((node) => {
+          const xClamped = clampCoord(node.x);
+          const yClamped = clampCoord(node.y);
+          // Map [-100, 100] -> [12%, 88%] so text labels stay cleanly inside the quadrant grid
+          const leftPct = 50 + xClamped * 0.38;
+          const topPct = 50 - yClamped * 0.38;
+          const isClient = Boolean(node.isClient);
+
+          let pillClasses = "";
+          if (isClient) {
+            pillClasses =
+              "bg-outside-ink text-outside-lime border-2 border-outside-lime ring-4 ring-outside-lime/45 z-20 px-3.5 py-1.5 text-xs sm:text-sm font-display font-extrabold shadow-md";
+          } else {
+            pillClasses = `${competitorPillPalette[compIndex % competitorPillPalette.length]} border z-10 px-3 py-1 text-[11px] sm:text-xs font-semibold shadow-2xs`;
+            compIndex += 1;
+          }
+
+          const titleAttr = `${node.name || ""}${node.statusNote ? ` — ${node.statusNote}` : ""}`;
+
+          return `
+            <div
+              style="left: ${leftPct}%; top: ${topPct}%;"
+              title="${escapeHtml(titleAttr)}"
+              class="pos-node-print group absolute -translate-x-1/2 -translate-y-1/2 select-none transition-transform duration-200 hover:scale-105"
+            >
+              <span class="inline-flex items-center gap-1.5 rounded-full whitespace-nowrap max-w-[175px] truncate ${pillClasses}">
+                ${
+                  isClient
+                    ? `<span class="inline-block w-2 h-2 rounded-full bg-outside-lime shrink-0"></span>`
+                    : ""
+                }
+                <span>${escapeHtml(node.name || "")}</span>
+                ${
+                  isClient
+                    ? `<span class="ml-0.5 px-1.5 py-0.2 rounded-full bg-outside-lime text-outside-ink text-[9px] font-extrabold uppercase tracking-wider">Cliente</span>`
+                    : ""
+                }
+              </span>
+            </div>`;
+        })
+        .join("");
+
+      const statusNotesList = rawNodes
+        .filter((n) => n.statusNote)
+        .map(
+          (n) => `
+          <li class="text-xs text-outside-ink/85 leading-relaxed">
+            <strong class="text-outside-ink">${escapeHtml(n.name || "Entidad")}${n.isClient ? " (Cliente)" : ""}:</strong>
+            ${escapeHtml(n.statusNote)}
+          </li>`
+        )
+        .join("");
+
+      return `
+        <section id="sec-positioning" class="scroll-mt-32 space-y-5 print-break-inside-avoid">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-outside-muted">03B · Mapa de Posicionamiento</span>
+              <h2 class="font-display font-bold text-xl sm:text-2xl text-outside-ink mt-0.5">
+                ${escapeHtml(pm.title || "Mapa de Posicionamiento Competitivo")}
+              </h2>
+              ${
+                pm.subtitle
+                  ? `<p class="text-sm text-outside-muted mt-1 max-w-3xl">${escapeHtml(pm.subtitle)}</p>`
+                  : ""
+              }
+            </div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-3 text-xs font-medium">
+              <span class="badge-print inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-outside-ink text-outside-lime border border-outside-lime font-bold">
+                <span class="w-2 h-2 rounded-full bg-outside-lime"></span>
+                Cliente Destacado
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-outside-alabaster text-outside-ink border border-outside-border">
+                <span class="w-2 h-2 rounded-full bg-outside-ink/60"></span>
+                Competidores / Referentes
+              </span>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white border border-outside-border p-4 sm:p-7 shadow-editorial">
+            <!-- Top Y Axis Label -->
+            <div class="flex justify-center mb-2.5">
+              <span class="badge-print px-3.5 py-1 rounded-full bg-outside-ink text-outside-canvas text-[11px] sm:text-xs font-bold tracking-wide">
+                ↑ ${escapeHtml(yTop)}
+              </span>
+            </div>
+
+            <!-- Horizontal Row: Left X Label + 4-Quadrant Plot + Right X Label -->
+            <div class="flex flex-col lg:flex-row items-center gap-3 lg:gap-4">
+              <div class="lg:w-36 shrink-0 text-center lg:text-right order-2 lg:order-1">
+                <span class="badge-print inline-block px-3 py-1 rounded-xl bg-outside-alabaster border border-outside-border text-[11px] font-bold text-outside-ink leading-snug">
+                  ← ${escapeHtml(xLeft)}
+                </span>
+              </div>
+
+              <!-- 4-Quadrant Matrix Canvas (Clean labels only, no circular nodes) -->
+              <div class="relative flex-1 w-full h-[360px] sm:h-[420px] rounded-2xl bg-outside-canvas border border-outside-border overflow-hidden order-1 lg:order-2">
+                <!-- Quadrant subtle tints -->
+                <div class="grid grid-cols-2 grid-rows-2 w-full h-full pointer-events-none">
+                  <div class="bg-outside-stone/35 border-r border-b border-outside-ink/20 border-dashed p-3">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-outside-muted/75">Q2 · Superior Izq.</span>
+                  </div>
+                  <div class="bg-outside-lavender/12 border-b border-outside-ink/20 border-dashed p-3 text-right">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-outside-muted/75">Q1 · Superior Der.</span>
+                  </div>
+                  <div class="bg-outside-alabaster/25 border-r border-outside-ink/20 border-dashed p-3 flex items-end">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-outside-muted/75">Q3 · Inferior Izq.</span>
+                  </div>
+                  <div class="bg-outside-stone/25 p-3 flex items-end justify-end">
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-outside-muted/75">Q4 · Inferior Der.</span>
+                  </div>
+                </div>
+
+                <!-- Center Axes Lines -->
+                <div class="pointer-events-none absolute inset-y-0 left-1/2 -translate-x-1/2 w-[1.5px] bg-outside-ink/35"></div>
+                <div class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[1.5px] bg-outside-ink/35"></div>
+
+                <!-- Clean Text Labels -->
+                ${nodesHtml}
+              </div>
+
+              <div class="lg:w-36 shrink-0 text-center lg:text-left order-3">
+                <span class="badge-print inline-block px-3 py-1 rounded-xl bg-outside-alabaster border border-outside-border text-[11px] font-bold text-outside-ink leading-snug">
+                  ${escapeHtml(xRight)} →
+                </span>
+              </div>
+            </div>
+
+            <!-- Bottom Y Axis Label -->
+            <div class="flex justify-center mt-2.5">
+              <span class="badge-print px-3.5 py-1 rounded-full bg-outside-ink text-outside-canvas text-[11px] sm:text-xs font-bold tracking-wide">
+                ↓ ${escapeHtml(yBottom)}
+              </span>
+            </div>
+
+            <!-- Dedicated Footnote Below Chart -->
+            <div class="mt-6 pt-5 border-t border-outside-border rounded-2xl bg-outside-stone/80 p-4 sm:p-5 space-y-2.5">
+              <div class="flex items-center gap-2">
+                <span class="badge-print px-2.5 py-0.5 rounded-md bg-outside-lavender text-outside-ink text-[11px] font-bold uppercase tracking-wider">
+                  Nota al pie del gráfico
+                </span>
+              </div>
+              ${
+                pm.footerNote
+                  ? `<p class="text-xs sm:text-sm font-medium text-outside-ink leading-relaxed">${escapeHtml(pm.footerNote)}</p>`
+                  : `<p class="text-xs text-outside-muted">Sin nota adicional registrada para entidades no competidoras o servicios en evaluación.</p>`
+              }
+              ${
+                statusNotesList
+                  ? `<ul class="mt-2 pt-2 border-t border-outside-border/70 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5 list-disc list-inside">${statusNotesList}</ul>`
+                  : ""
+              }
+            </div>
+          </div>
+        </section>`;
     }
 
     // Main renderer for the entire deliverable
@@ -1414,6 +1750,9 @@
               .join("")}
           </div>
         </section>
+
+        <!-- 3B. COMPETITOR POSITIONING MAP -->
+        ${renderPositioningMapSection(data)}
 
         <!-- 4. PATTERN LIBRARY -->
         <section id="sec-patterns" class="scroll-mt-32 space-y-5">
