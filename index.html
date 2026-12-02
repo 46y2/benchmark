@@ -2522,6 +2522,152 @@ ${JSON.stringify(spec.defaultPayload, null, 2)}`;
         </div>`;
     }
 
+    function renderLaunchTimelineSection(tl) {
+      if (!tl) return "";
+
+      const periods =
+        Array.isArray(tl.periods) && tl.periods.length > 0
+          ? tl.periods
+          : Array.from({ length: Number(tl.totalPeriods) || 8 }, (_, i) => `S${i + 1}`);
+
+      const tracks = Array.isArray(tl)
+        ? tl.map((m, idx) => ({
+            stageName: m.phaseTag ? `${m.phaseTag} · ${m.title}` : m.title || `Etapa ${idx + 1}`,
+            owner: m.owner || "",
+            startPeriod: idx + 1,
+            endPeriod: idx + 1,
+            barTone: idx % 3 === 0 ? "lavender" : idx % 3 === 1 ? "lime" : "ink",
+            milestones: [m.deliverable, m.timing ? `Hito: ${m.timing}` : ""].filter(Boolean)
+          }))
+        : Array.isArray(tl.tracks)
+        ? tl.tracks
+        : [];
+
+      if (tracks.length === 0) return "";
+
+      const colCount = periods.length;
+      const barToneClasses = {
+        lavender: "bg-outside-lavender text-outside-ink border-outside-ink/20",
+        lime: "bg-outside-lime text-outside-ink border-outside-ink/20",
+        ink: "bg-outside-ink text-outside-lime border-outside-ink"
+      };
+
+      const headerColsHtml = periods
+        .map(
+          (p) =>
+            `<div class="text-center text-[11px] font-display font-bold text-outside-muted py-2 border-l border-outside-border/70">${escapeHtml(p)}</div>`
+        )
+        .join("");
+
+      const rowsHtml = tracks
+        .map((tr, rowIdx) => {
+          const start = Math.max(1, Math.min(colCount, Number(tr.startPeriod) || 1));
+          const end = Math.max(start, Math.min(colCount, Number(tr.endPeriod) || start));
+          const span = end - start + 1;
+          const toneClass = barToneClasses[tr.barTone] || barToneClasses.lavender;
+          const periodRangeLabel =
+            start === end ? periods[start - 1] : `${periods[start - 1]} – ${periods[end - 1]}`;
+
+          const gridCellsBg = periods
+            .map(() => `<div class="border-l border-outside-border/50 h-full"></div>`)
+            .join("");
+
+          return `
+            <div class="print-break-inside-avoid grid grid-cols-1 lg:grid-cols-12 border-t border-outside-border items-center hover:bg-outside-stone/40 transition">
+              <!-- Track Label -->
+              <div class="lg:col-span-4 p-3.5 sm:p-4 space-y-1">
+                <div class="font-display font-bold text-xs sm:text-sm text-outside-ink leading-snug">
+                  ${escapeHtml(tr.stageName || "")}
+                </div>
+                ${
+                  tr.owner
+                    ? `<div class="text-[11px] text-outside-muted">Responsable: <strong class="text-outside-ink">${escapeHtml(tr.owner)}</strong></div>`
+                    : ""
+                }
+                ${
+                  Array.isArray(tr.milestones) && tr.milestones.length > 0
+                    ? `<ul class="pt-1 space-y-0.5 text-[11px] text-outside-ink/80 list-disc list-inside">
+                        ${tr.milestones.map((ms) => `<li>${escapeHtml(ms)}</li>`).join("")}
+                      </ul>`
+                    : ""
+                }
+              </div>
+
+              <!-- Gantt Grid & Interactive Bar -->
+              <div class="lg:col-span-8 relative px-2 py-3 lg:py-4">
+                <div class="relative w-full h-10 rounded-xl bg-outside-canvas border border-outside-border/80 overflow-hidden">
+                  <div style="grid-template-columns: repeat(${colCount}, minmax(0, 1fr));" class="grid w-full h-full pointer-events-none">
+                    ${gridCellsBg}
+                  </div>
+                  <div
+                    style="grid-template-columns: repeat(${colCount}, minmax(0, 1fr));"
+                    class="absolute inset-0 grid items-center px-1"
+                  >
+                    <button
+                      type="button"
+                      data-gantt-row="${rowIdx}"
+                      style="grid-column: ${start} / span ${span};"
+                      class="gantt-bar-btn badge-print h-7 rounded-lg border px-2.5 text-[11px] font-display font-bold truncate shadow-2xs hover:brightness-95 transition cursor-pointer text-left flex items-center justify-between gap-1 ${toneClass}"
+                      title="Haz clic para ver hitos de ${escapeHtml(tr.stageName || "")}"
+                    >
+                      <span class="truncate">${escapeHtml(periodRangeLabel)}</span>
+                      <span class="opacity-75 text-[10px]">ⓘ</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+        })
+        .join("");
+
+      return `
+        <div class="print-break-inside-avoid rounded-3xl bg-white border border-outside-border shadow-editorial overflow-hidden relative">
+          <!-- Header -->
+          <div class="px-5 py-4 bg-outside-stone border-b border-outside-border flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 text-xs">
+              <span class="badge-print px-2.5 py-0.5 rounded-full bg-outside-ink text-outside-lime font-bold">
+                Carta Gantt · ${colCount} ${escapeHtml(tl.timeUnitLabel || "Semanas")}
+              </span>
+              <span class="text-outside-muted">Haz clic en cada barra para inspeccionar los hitos clave.</span>
+            </div>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="badge-print px-2 py-0.5 rounded bg-outside-lavender text-outside-ink font-semibold">Setup / Prep</span>
+              <span class="badge-print px-2 py-0.5 rounded bg-outside-lime text-outside-ink font-semibold">Validación / Gate</span>
+              <span class="badge-print px-2 py-0.5 rounded bg-outside-ink text-outside-lime font-semibold">Operación Vivo</span>
+            </div>
+          </div>
+
+          <!-- Period Columns Header (Desktop) -->
+          <div class="hidden lg:grid lg:grid-cols-12 bg-outside-canvas border-b border-outside-border">
+            <div class="lg:col-span-4 px-4 py-2 text-[11px] font-display font-bold uppercase tracking-wider text-outside-muted">
+              Fase &amp; Entregables
+            </div>
+            <div style="grid-template-columns: repeat(${colCount}, minmax(0, 1fr));" class="lg:col-span-8 grid px-2">
+              ${headerColsHtml}
+            </div>
+          </div>
+
+          <!-- Tracks -->
+          <div>${rowsHtml}</div>
+
+          <!-- Floating Click Popover -->
+          <div
+            id="gantt-bar-tooltip"
+            role="dialog"
+            aria-live="polite"
+            class="fixed z-50 hidden w-72 sm:w-80 rounded-2xl bg-outside-ink text-outside-canvas border border-outside-lavender/40 p-4 shadow-xl text-xs space-y-2"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span id="gantt-tt-period" class="px-2 py-0.5 rounded-full bg-outside-lime text-outside-ink font-display font-extrabold text-[11px]"></span>
+              <button id="gantt-tt-close" type="button" class="text-white/70 hover:text-white px-1.5 py-0.5 rounded cursor-pointer">✕</button>
+            </div>
+            <div id="gantt-tt-title" class="font-display font-bold text-sm text-white leading-snug"></div>
+            <div id="gantt-tt-owner" class="text-[11px] text-outside-lavender"></div>
+            <ul id="gantt-tt-milestones" class="pt-1.5 border-t border-white/15 space-y-1 list-disc list-inside text-white/90"></ul>
+          </div>
+        </div>`;
+    }
+
     function renderPreDesignedKpiCatalog(catalog) {
       if (!Array.isArray(catalog) || catalog.length === 0) return "";
       return `
